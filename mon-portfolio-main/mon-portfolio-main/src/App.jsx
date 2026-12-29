@@ -15,6 +15,17 @@ const CV = '/cv_Mohamed_Ismael_Sanogo.pdf';
 const EMAIL = 'sanogomohamedismael47@gmail.com';
 const FORMULAIRE = 'https://formspree.io/f/mbdrlpdn';
 
+// Auteurs des photos utilisées dans le voyage (licences libres, attribution obligatoire)
+const CC = 'https://creativecommons.org/licenses/';
+const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
+const CREDITS = [
+  { sujet: 'Le Plateau de nuit', auteur: 'Edison McCullen', licence: 'CC BY 4.0', licenceUrl: `${CC}by/4.0/`, url: `${COMMONS}Le_Plateau_depuis_le_Pont_ADO_%E2%80%93_Abidjan.jpg` },
+  { sujet: 'Pont de Gaulle', auteur: 'abdallahh', licence: 'CC BY 2.0', licenceUrl: `${CC}by/2.0/`, url: `${COMMONS}Pont_de_Gaulle_(23957348477).jpg` },
+  { sujet: 'Paris', auteur: 'Getfunky Paris', licence: 'CC BY 2.0', licenceUrl: `${CC}by/2.0/`, url: `${COMMONS}Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg` },
+  { sujet: 'Roissy', auteur: 'Matti Blume', licence: 'CC BY-SA 4.0', licenceUrl: `${CC}by-sa/4.0/`, url: `${COMMONS}Jet_bridge,_Paris-Charles_de_Gaulle_Airport,_Roissy_(SIAE2156).jpg` },
+  { sujet: 'La Défense', auteur: 'Dimitri Destugues', licence: 'CC BY-SA 3.0', licenceUrl: `${CC}by-sa/3.0/`, url: `${COMMONS}Panorama_La_D%C3%A9fense.jpg` },
+];
+
 // Projets récents
 const PROJETS_RECENTS = [
   {
@@ -65,7 +76,8 @@ const PROJETS_RECENTS = [
     texte: "Projet d'équipe du workshop « Horizon 2080 ». La serre arrose chaque plante selon ses besoins grâce à des capteurs d'humidité et de température, une pompe et un ventilateur. Les mesures sont stockées et affichées en graphiques dans une interface de supervision.",
     contribution: "Travail en équipe sur la chaîne complète : ESP32 et relais, Raspberry Pi pour les données, interface de supervision.",
     tags: ['ESP32', 'Raspberry Pi', 'MongoDB', 'Capteurs', 'C++'],
-    images: [{ src: '/serre-connect-3d.webp', titre: 'Illustration 3D du concept' }],
+    images: [{ src: '/voyage/serre-m.webp', titre: 'Illustration : plantes dans l’ISS (NASA)' }],
+    note: "Photo d'illustration de la NASA : des plantes cultivées dans la Station spatiale internationale. Ce n'est pas notre maquette.",
     liens: [{ nom: 'Code source', url: 'https://github.com/Sanogo2429/Workshop2026-B3-code' }],
   },
 ];
@@ -937,7 +949,14 @@ const App = () => {
       {/* FOOTER */}
       <footer className="border-t border-[#f4ebd0]/10 py-8 sm:py-12 px-6 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] sm:text-xs font-mono text-[#f4ebd0]/50 text-center sm:text-left">
         <p>© 2026 Mohamed Ismael Sanogo · Disponible en stage ou en alternance.</p>
-        <p>D'Abidjan à Paris</p>
+        <details className="max-w-md text-left">
+          <summary className="cursor-pointer hover:text-white">Crédits photos du voyage</summary>
+          <p className="mt-2 leading-relaxed">
+            Photos recadrées et retouchées, via Wikimedia Commons :{' '}
+            {CREDITS.map((c, i) => <React.Fragment key={c.url}>{i > 0 && ', '}<a className="underline hover:text-white" href={c.url} target="_blank" rel="noopener noreferrer">{c.sujet}</a> {c.auteur} (<a className="underline hover:text-white" href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a>)</React.Fragment>)}.
+            Serre spatiale et images de la Terre : NASA.
+          </p>
+        </details>
       </footer>
     </div>
   );
