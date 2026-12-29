@@ -1,20 +1,26 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowDown, Menu, X } from 'lucide-react';
 import Voyage from './voyage/Voyage.jsx';
 import Projet from './Projet.jsx';
 import {
-  CREDITS, CV, EMAIL, FORMULAIRE, GITHUB, INFOS, LINKEDIN, LOGOS_CODE, LOGOS_EQUIPE, METHODE, PARCOURS, PROJETS, PROJETS_ECOLE, SAVOIRS,
+  CHEMINS, CREDITS, CV, EMAIL, FORMULAIRE, GITHUB, INFOS, LINKEDIN, LOGOS_CODE, LOGOS_EQUIPE, METHODE, PARCOURS, PASSIONS, PROJETS, PROJETS_ECOLE, SAVOIRS,
 } from './contenu.js';
 
-const MENU = [['Profil', '#profil'], ['Projets', '#projets'], ['Méthode', '#methode'], ['Savoir-faire', '#savoirs'], ['Parcours', '#parcours']];
+const MENU = [['Profil', '#profil'], ['Projets', '#projets'], ['Méthode', '#methode'], ['Savoir-faire', '#savoirs'], ['Parcours', '#parcours'], ['Mon univers', '#univers']];
 
 const Entete = () => {
   const [ouvert, setOuvert] = useState(false);
   const [jour, setJour] = useState(false);
+  const [ici, setIci] = useState('');
 
   // Sombre pendant le voyage, clair une fois le jour levé
   useEffect(() => {
-    const lire = () => setJour((document.getElementById('profil')?.getBoundingClientRect().top ?? 1) < 90);
+    const lire = () => {
+      setJour((document.getElementById('profil')?.getBoundingClientRect().top ?? 1) < 90);
+      // La rubrique en cours est soulignée dans le menu
+      const vues = [...MENU.map(([, lien]) => lien), '#contact'].filter((lien) => (document.querySelector(lien)?.getBoundingClientRect().top ?? Infinity) < window.innerHeight * 0.4);
+      setIci(vues.at(-1) ?? '');
+    };
     lire();
     window.addEventListener('scroll', lire, { passive: true });
     return () => window.removeEventListener('scroll', lire);
@@ -25,16 +31,16 @@ const Entete = () => {
     <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${clair ? 'bg-white text-nuit border-b border-nuit/10' : 'sombre text-white bg-gradient-to-b from-black/60 to-transparent'}`}>
       <div className="max-w-7xl mx-auto px-5 sm:px-6 h-[4.5rem] flex items-center justify-between">
         <a href="#accueil" className="font-titre font-semibold text-xl tracking-[-0.02em]">Mohamed Sanogo</a>
-        <nav aria-label="Menu principal" className="hidden md:flex items-center gap-7 font-medium">
-          {MENU.map(([nom, lien]) => <a key={lien} href={lien} className="hover:underline underline-offset-8 decoration-2">{nom}</a>)}
+        <nav aria-label="Menu principal" className="hidden lg:flex items-center gap-7 font-medium">
+          {MENU.map(([nom, lien]) => <a key={lien} href={lien} aria-current={ici === lien ? 'true' : undefined} className={`underline-offset-8 decoration-2 hover:underline ${ici === lien ? 'underline text-lagune' : ''}`}>{nom}</a>)}
           <a href="#contact" className={clair ? 'bouton-bleu !py-2.5' : 'bouton-clair !py-2.5'}>Me contacter</a>
         </nav>
-        <button type="button" className="md:hidden p-2 -mr-2" aria-expanded={ouvert} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setOuvert(!ouvert)}>
+        <button type="button" className="lg:hidden p-2 -mr-2" aria-expanded={ouvert} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setOuvert(!ouvert)}>
           {ouvert ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>
       {ouvert && (
-        <nav aria-label="Menu principal" className="md:hidden px-5 pb-6 bg-white">
+        <nav aria-label="Menu principal" className="lg:hidden px-5 pb-6 bg-white">
           {[...MENU, ['Me contacter', '#contact']].map(([nom, lien]) => (
             <a key={lien} href={lien} onClick={() => setOuvert(false)} className="block py-3.5 border-t border-nuit/10 font-titre text-2xl font-semibold">{nom}</a>
           ))}
@@ -96,7 +102,7 @@ const Contact = () => {
 
   return (
     <section id="contact" className="sombre relative bg-nuit text-white overflow-hidden">
-      <img src="/voyage/abidjan-nuit-m.webp" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_30%]" />
+      <img src="/voyage/pont-ado-m.webp" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_38%]" />
       <div className="absolute inset-0 bg-gradient-to-b from-nuit/70 via-nuit/75 to-nuit" />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 py-24 sm:py-32 grid lg:grid-cols-2 gap-14 lg:gap-20">
         <div>
@@ -160,7 +166,7 @@ const App = () => {
       <Entete />
       {media && <Loupe media={media} fermer={fermer} />}
       {accueil && (
-        <p className="monte hidden sm:block fixed bottom-6 right-6 z-30 rounded-md bg-white text-nuit px-5 py-3 font-medium shadow-lg">Bienvenue sur mon portfolio, bonne visite !</p>
+        <p className="monte hidden sm:block fixed top-24 right-6 z-30 rounded-md bg-white text-nuit px-5 py-3 font-medium shadow-lg">Bienvenue sur mon portfolio, bonne visite !</p>
       )}
 
       <Voyage cv={CV} />
@@ -187,6 +193,20 @@ const App = () => {
               <div key={cle} className="py-5 border-b border-nuit/15 lg:border-b-0"><dt className="font-semibold">{cle}</dt><dd className="mt-1 text-ardoise leading-relaxed">{valeur}</dd></div>
             ))}
           </dl>
+          <nav aria-label="Par où commencer" className="lg:col-span-12 grid lg:grid-cols-12 gap-x-12 gap-y-6">
+            <h2 className="lg:col-span-4 font-titre text-3xl sm:text-4xl font-semibold tracking-[-0.025em]">Par où commencer ?</h2>
+            <ul className="lg:col-span-8 border-t-2 border-nuit">
+              {CHEMINS.map(([question, reponse, lien]) => (
+                <li key={lien} className="border-b border-nuit/15">
+                  <a href={lien} className="group grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_1fr_auto] items-center gap-x-6 py-4 transition-colors hover:text-lagune">
+                    <span className="font-titre text-xl font-semibold tracking-[-0.01em]">{question}</span>
+                    <span className="text-ardoise group-hover:text-lagune row-start-2 sm:row-start-auto">{reponse}</span>
+                    <ArrowDown size={20} aria-hidden="true" className="row-span-2 sm:row-span-1 text-lagune transition-transform group-hover:translate-y-1" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </section>
 
         <section id="projets" className="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-6 pb-24 sm:pb-36">
@@ -259,6 +279,26 @@ const App = () => {
                 <a href={CV} download className="bouton-bleu">Télécharger mon CV</a>
                 <a href={CV} target="_blank" rel="noopener noreferrer" className="lien">L’ouvrir</a>
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="univers" className="scroll-mt-16">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 py-24 sm:py-36 grid lg:grid-cols-12 gap-x-12 gap-y-12 items-center">
+            <div className="lg:col-span-7 overflow-hidden rounded-md">
+              <img src="/univers-sport.webp" alt="Des haltères rangés sur leur support, dans une salle de sport" loading="lazy" className="w-full aspect-[4/3] object-cover" />
+            </div>
+            <div className="lg:col-span-5">
+              <h2 className="titre-section">Mon univers</h2>
+              <p className="mt-6 text-xl leading-relaxed">Ma passion, c’est la salle de sport. C’est là que je trouve l’inspiration.</p>
+              <ul className="mt-9 border-t-2 border-nuit">
+                {PASSIONS.map(([nom, detail]) => (
+                  <li key={nom} className="py-3.5 border-b border-nuit/15 flex flex-wrap items-baseline justify-between gap-x-5">
+                    <span className="font-titre text-2xl font-semibold tracking-[-0.02em]">{nom}</span>
+                    {detail && <span className="text-ardoise">{detail}</span>}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>

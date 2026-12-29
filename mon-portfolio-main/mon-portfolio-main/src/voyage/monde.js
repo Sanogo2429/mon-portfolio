@@ -13,10 +13,11 @@ export const ECRANS = [
   { id: 'projet-safeschool', image: '/S3.webp' },
 ];
 
+// descend : le regard glisse vers le bas pendant l'étape (du sommet du pylône à la route)
 // vise : point de la photo à montrer (x, y depuis le haut) sur ordinateur puis sur téléphone
 const PHOTOS = [
-  { etape: 0, nom: 'abidjan-nuit', vise: [0.5, 0.42], mobile: [0.52, 0.5], relief: 0.05, scintille: 1 },
-  { etape: 1, nom: 'abidjan-jour', vise: [0.5, 0.4], mobile: [0.3, 0.5], relief: 0.055, scintille: 0 },
+  { etape: 0, nom: 'pont-ado', vise: [0.5, 0.3], descend: 0.2, mobile: [0.62, 0.45], relief: 0.05, scintille: 0 },
+  { etape: 1, nom: 'pont-plateau', vise: [0.46, 0.5], mobile: [0.23, 0.5], relief: 0.05, scintille: 0 },
   { etape: 3, nom: 'paris', vise: [0.42, 0.55], mobile: [0.24, 0.6], relief: 0.05, scintille: 1 },
   { etape: 4, nom: 'roissy', vise: [0.5, 0.42], mobile: [0.55, 0.5], relief: 0.05, scintille: 0 },
   { etape: 5, nom: 'defense', vise: [0.36, 0.5], mobile: [0.2, 0.5], relief: 0.055, scintille: 1 },
@@ -325,7 +326,7 @@ export function creerVoyage(canvas, { calme = false, leger = false, surProjet, s
     const v = portrait ? p.mobile : p.vise;
     const marge = 0.035;
     const { x, y } = u.cadre.value;
-    u.centre.value.set(borner(v[0], x / 2 + marge, 1 - x / 2 - marge), borner(1 - v[1], y / 2 + marge, 1 - y / 2 - marge));
+    u.centre.value.set(borner(v[0], x / 2 + marge, 1 - x / 2 - marge), borner(1 - v[1] - (portrait || !p.descend ? 0 : p.descend * doux(0, 0.55, local)), y / 2 + marge, 1 - y / 2 - marge));
     const sx = calme ? 0 : Math.sin(temps * 0.23) * 0.35 + souris.cx * 0.9;
     const sy = calme ? 0 : Math.cos(temps * 0.19) * 0.16 - souris.cy * 0.45;
     u.pas.value.set(sx + local * 1.9, sy);

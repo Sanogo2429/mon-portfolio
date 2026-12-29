@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 
 const ETAPES = [
-  { nom: 'Akwaba', photo: 'abidjan-nuit', lieu: 'Akwaba ! Montez à bord' },
-  { nom: 'Abidjan', droite: true, photo: 'abidjan-jour', lieu: "Abidjan, Côte d'Ivoire, 2022", titre: 'Tout commence ici.', texte: 'Je décroche mon bac scientifique à Abidjan. La logique, les maths : le terrain est prêt pour le code.' },
+  { nom: 'Akwaba', photo: 'pont-ado', lieu: "Akwaba ! Pont Alassane Ouattara, Abidjan" },
+  { nom: 'Abidjan', droite: true, photo: 'pont-plateau', lieu: "Abidjan, Côte d'Ivoire, 2022", titre: 'Tout commence ici.', texte: 'Je décroche mon bac scientifique à Abidjan. La logique, les maths : le terrain est prêt pour le code.' },
   { nom: 'Le vol', lieu: 'Quelque part au-dessus de la mer', titre: 'Cap sur la France.', texte: 'Près de 5 000 kilomètres, une valise, et une idée fixe : apprendre à construire des applications.' },
   { nom: 'Paris', droite: true, photo: 'paris', lieu: 'ESIEA, de 2024 à 2026', titre: "J'apprends en construisant.", texte: 'Cookify en PHP, la serre Gaïa en Arduino et C#, puis SafeSchool, où je suis chef de projet.' },
   { nom: 'Roissy', photo: 'roissy', lieu: 'Aéroport Paris-CDG, de 2025 à 2026', titre: 'La semaine le code, le week-end la sûreté.', texte: "Seize mois agent de sûreté à Roissy, les samedis et dimanches. J'y ai appris la rigueur, la vigilance et le sang-froid." },
   { nom: 'La Défense', photo: 'defense', lieu: 'EPSI Paris – Courbevoie, depuis 2026', titre: 'Je passe à la vitesse supérieure.', texte: '3e année de Bachelor Informatique : applications complètes, tests, Docker, et mes débuts en machine learning.' },
-  { nom: 'Serre Connect', photo: 'serre', lieu: 'Workshop « Horizon 2080 », 3e place', titre: 'Faire pousser des plantes dans l’espace.', texte: 'En équipe, nous avons fabriqué une serre pour mission spatiale. ESP32, capteurs, pompe : elle arrose chaque plante selon ses besoins.' },
+  { nom: 'Serre', photo: 'serre', lieu: 'Workshop « Horizon 2080 », 3e place', titre: 'Faire pousser des plantes dans l’espace.', texte: 'En équipe, nous avons fabriqué une serre pour mission spatiale. ESP32, capteurs, pompe : elle arrose chaque plante selon ses besoins.' },
   { nom: 'Projets', lieu: 'En orbite en ce moment', titre: 'Ce que je construis.', texte: 'Assistant factures, DS Covoit, IsMoc Studio, SafeSchool. Touchez un écran pour ouvrir le projet.' },
   { nom: 'Et après ?', lieu: 'Prochaine destination', titre: 'Votre équipe.', texte: 'Je cherche un stage ou une alternance en développement full stack et en IA. Un nouveau jour se lève, il ne manque que vous.' },
 ];
@@ -81,14 +81,14 @@ const Voyage = ({ cv }) => {
       <div className="sticky top-0 h-screen overflow-hidden bg-black" style={{ height: '100svh' }}>
         {/* Photo fixe : visible tout de suite, et à la place de la 3D si l'appareil ne la gère pas */}
         {ETAPES.map((e, i) => e.photo && (i === 0 || sans3d) && (
-          <img key={e.photo} src={`/voyage/${e.photo}-m.webp`} alt="" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${!sans3d || i === etape ? 'opacity-100' : 'opacity-0'}`} />
+          <img key={e.photo} src={`/voyage/${e.photo}-m.webp`} alt="" className={`absolute inset-0 w-full h-full object-cover ${i === 0 ? 'object-[72%_14%]' : ''} transition-opacity duration-700 ${!sans3d || i === etape ? 'opacity-100' : 'opacity-0'}`} />
         ))}
         <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ${pret && !sans3d ? 'opacity-100' : 'opacity-0'}`} />
         {/* Voile pour garder le texte lisible */}
         <div className="absolute inset-0 pointer-events-none md:hidden bg-gradient-to-t from-black/95 via-black/60 via-40% to-transparent to-70%" />
         <div className={`absolute inset-0 pointer-events-none hidden md:block transition-opacity duration-700 bg-gradient-to-r from-black/80 via-black/40 via-35% to-transparent to-65% ${ETAPES[etape].droite ? 'opacity-0' : ''}`} />
         <div className={`absolute inset-0 pointer-events-none hidden md:block transition-opacity duration-700 bg-gradient-to-l from-black/85 via-black/45 via-40% to-transparent to-70% ${ETAPES[etape].droite ? '' : 'opacity-0'}`} />
-        <div className="absolute inset-x-0 bottom-0 h-24 pointer-events-none bg-gradient-to-t from-black to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 pointer-events-none bg-gradient-to-t from-black to-transparent" />
 
         <div className="absolute inset-0 pointer-events-none">
           <div className="relative h-full max-w-7xl mx-auto px-5 sm:px-6">
@@ -98,7 +98,7 @@ const Voyage = ({ cv }) => {
                 <div
                   key={e.nom}
                   aria-hidden={!ici}
-                  className={`absolute left-5 right-5 sm:left-6 bottom-20 md:bottom-auto md:top-1/2 md:w-[27rem] lg:w-[31rem] ${e.droite ? 'md:left-auto md:right-28' : 'md:right-auto'} transition-all duration-500 ${ici ? 'opacity-100 translate-y-0 md:-translate-y-1/2' : `opacity-0 invisible ${i < etape ? '-translate-y-8 md:-translate-y-[65%]' : 'translate-y-8 md:-translate-y-[35%]'}`}`}
+                  className={`absolute left-5 right-5 sm:left-6 bottom-24 md:bottom-auto md:top-1/2 md:w-[27rem] lg:w-[31rem] ${e.droite ? 'md:left-auto md:right-6' : 'md:right-auto'} transition-all duration-500 ${ici ? 'opacity-100 translate-y-0 md:-translate-y-1/2' : `opacity-0 invisible ${i < etape ? '-translate-y-8 md:-translate-y-[65%]' : 'translate-y-8 md:-translate-y-[35%]'}`}`}
                 >
                   <p className="text-white font-semibold mb-2 sm:text-lg [text-shadow:0_1px_6px_rgba(0,0,0,.6)] sm:mb-3">{e.lieu}</p>
                   {i === 0 ? (
@@ -111,6 +111,7 @@ const Voyage = ({ cv }) => {
                         </button>
                         <a href="#profil" className="inline-flex items-center gap-2 rounded-md border border-white/50 bg-black/30 px-5 py-3 font-semibold text-white transition-colors hover:border-white hover:bg-black/50">Aller droit au but</a>
                       </div>
+                      <p className="mt-4 text-sm sm:text-base text-white/85">Faites défiler la page : chaque étape raconte un moment de mon parcours.</p>
                     </>
                   ) : (
                     <>
@@ -130,22 +131,35 @@ const Voyage = ({ cv }) => {
           </div>
         </div>
 
-        {/* Carnet de route : les étapes, cliquables */}
-        <nav aria-label="Étapes du voyage" className="absolute right-6 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-end">
-          {ETAPES.map((e, i) => (
-            <button key={e.nom} onClick={() => allerEtape(i)} aria-current={i === etape ? 'step' : undefined} className="group flex items-center gap-3 py-1.5">
-              <span className={`text-sm font-semibold text-white transition-opacity [text-shadow:0_1px_4px_rgba(0,0,0,.7)] ${i === etape ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`}>{e.nom}</span>
-              <span className={`block rotate-45 transition-all ${i === etape ? 'w-3 h-3 bg-phare' : 'w-2 h-2 bg-white/70 group-hover:bg-white'}`} />
-            </button>
-          ))}
+        {/* Guide : où l'on est, ce qui vient après, et comment passer */}
+        <nav aria-label="Étapes du voyage" className="absolute inset-x-0 bottom-0 pb-5 lg:pb-6">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 flex items-end justify-between gap-4 lg:gap-10">
+            <ol className="hidden lg:grid flex-1 relative" style={{ gridTemplateColumns: `repeat(${ETAPES.length}, minmax(0, 1fr))` }}>
+              <li aria-hidden="true" className="absolute top-[5px] h-0.5 bg-white/30" style={{ left: `${50 / ETAPES.length}%`, right: `${50 / ETAPES.length}%` }}>
+                <div ref={barre} className="h-full bg-phare origin-left" style={{ transform: 'scaleX(0)' }} />
+              </li>
+              {ETAPES.map((e, i) => (
+                <li key={e.nom} className="relative">
+                  <button onClick={() => allerEtape(i)} aria-current={i === etape ? 'step' : undefined} className="group w-full flex flex-col items-center gap-2.5">
+                    <span className={`block w-3 h-3 rounded-full border-2 transition-all ${i === etape ? 'bg-phare border-phare scale-125' : i < etape ? 'bg-phare border-phare' : 'bg-nuit border-white/80 group-hover:bg-white'}`} />
+                    <span className={`text-xs xl:text-sm font-semibold whitespace-nowrap [text-shadow:0_1px_4px_rgba(0,0,0,.9)] ${i === etape ? 'text-phare' : 'text-white/85 group-hover:text-white'}`}>{e.nom}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p className="lg:hidden text-white text-sm leading-snug" aria-live="polite">
+              <span className="font-semibold">Étape {etape + 1} sur {ETAPES.length}</span><br />
+              <a href="#profil" className="underline underline-offset-4 text-white/90">Passer le voyage</a>
+            </p>
+            <div className="flex items-center gap-2">
+              <a href="#profil" className="hidden lg:inline text-sm font-semibold text-white/90 hover:text-white underline underline-offset-4 mr-3">Passer</a>
+              <button onClick={() => allerEtape(etape - 1)} disabled={etape === 0} aria-label="Étape précédente" className="w-11 h-11 grid place-items-center rounded-md border border-white/50 bg-black/40 text-white transition-colors hover:border-white disabled:opacity-35"><ArrowUp size={18} /></button>
+              {etape < DERNIERE
+                ? <button onClick={() => allerEtape(etape + 1)} className="bouton-clair h-11 !py-0">Suivant <ArrowDown size={16} /></button>
+                : <a href="#profil" className="bouton-clair h-11 !py-0">Voir le site <ArrowDown size={16} /></a>}
+            </div>
+          </div>
         </nav>
-
-        {etape > 0 && etape < DERNIERE && (
-          <a href="#profil" className="absolute bottom-6 left-5 sm:left-auto sm:right-6 text-sm font-semibold text-white/90 hover:text-white underline underline-offset-4">Passer le voyage</a>
-        )}
-        <div className="absolute bottom-0 inset-x-0 h-1 bg-white/10">
-          <div ref={barre} className="h-full bg-phare origin-left" style={{ transform: 'scaleX(0)' }} />
-        </div>
       </div>
     </section>
   );

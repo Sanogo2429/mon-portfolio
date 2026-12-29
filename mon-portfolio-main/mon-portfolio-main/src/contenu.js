@@ -183,12 +183,30 @@ export const PARCOURS = [
   ['2022', 'Baccalauréat scientifique', 'Abidjan, Côte d’Ivoire', ''],
 ];
 
+// Raccourcis pour les visiteurs, juste après le voyage
+export const CHEMINS = [
+  ['Vous recrutez ?', 'Mon parcours et mon CV', '#parcours'],
+  ['Vous voulez du concret ?', 'Mes projets, en images', '#projets'],
+  ['Vous êtes de la technique ?', 'Mes langages et mes outils', '#savoirs'],
+  ['Vous voulez me connaître ?', 'Mon univers, hors du code', '#univers'],
+];
+
+// Ce qui me fait avancer en dehors du code
+export const PASSIONS = [
+  ['Musculation', 'ma première source d’inspiration'],
+  ['Football', 'l’autre sport que j’aime'],
+  ['Musique', ''],
+  ['Lecture', 'surtout le développement personnel'],
+  ['Voyages', 'd’Abidjan à Paris, pour commencer'],
+];
+
 // Auteurs des photos du voyage (licences libres, attribution obligatoire)
 const CC = 'https://creativecommons.org/licenses/';
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 export const CREDITS = [
-  { sujet: 'Le Plateau de nuit', auteur: 'Edison McCullen', licence: 'CC BY 4.0', licenceUrl: `${CC}by/4.0/`, url: `${COMMONS}Le_Plateau_depuis_le_Pont_ADO_%E2%80%93_Abidjan.jpg` },
-  { sujet: 'Pont de Gaulle', auteur: 'abdallahh', licence: 'CC BY 2.0', licenceUrl: `${CC}by/2.0/`, url: `${COMMONS}Pont_de_Gaulle_(23957348477).jpg` },
+  { sujet: 'Pont Alassane Ouattara', auteur: 'Edison McCullen', licence: 'CC BY 4.0', licenceUrl: `${CC}by/4.0/`, url: `${COMMONS}Pont_Alassane_Dramane_Ouattara_%E2%80%93_Abidjan.jpg` },
+  { sujet: 'Le Plateau depuis le pont', auteur: 'Edison McCullen', licence: 'CC BY 4.0', licenceUrl: `${CC}by/4.0/`, url: `${COMMONS}Pont_ADO_%E2%80%93_Abidjan.jpg` },
+  { sujet: 'Haltères', auteur: 'Shixart1985', licence: 'CC BY 2.0', licenceUrl: `${CC}by/2.0/`, url: `${COMMONS}A_close-up_view_of_a_set_of_heavy_dumbbells.jpg` },
   { sujet: 'Paris', auteur: 'Getfunky Paris', licence: 'CC BY 2.0', licenceUrl: `${CC}by/2.0/`, url: `${COMMONS}Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg` },
   { sujet: 'Roissy', auteur: 'Matti Blume', licence: 'CC BY-SA 4.0', licenceUrl: `${CC}by-sa/4.0/`, url: `${COMMONS}Jet_bridge,_Paris-Charles_de_Gaulle_Airport,_Roissy_(SIAE2156).jpg` },
   { sujet: 'La Défense', auteur: 'Dimitri Destugues', licence: 'CC BY-SA 3.0', licenceUrl: `${CC}by-sa/3.0/`, url: `${COMMONS}Panorama_La_D%C3%A9fense.jpg` },
