@@ -6,12 +6,75 @@ import {
   Mail, Send, Linkedin, Sparkles, CheckCircle2, ChevronLeft, 
   ChevronRight as ChevronRightIcon, ShieldAlert, BookOpen, BrainCircuit, 
   PenTool, Layers, Terminal, Target, Users, CheckSquare, BarChart3, 
-  Clock, ShieldCheck, Video, Layout
+  Clock, ShieldCheck, Video, Layout, ReceiptText, Car, Sprout
 } from 'lucide-react';
+import Voyage from './voyage/Voyage.jsx';
+import CarteProjet from './CarteProjet.jsx';
+
+const CV = '/cv_Mohamed_Ismael_Sanogo.pdf';
+const EMAIL = 'sanogomohamedismael47@gmail.com';
+const FORMULAIRE = 'https://formspree.io/f/mbdrlpdn';
+
+// Projets récents
+const PROJETS_RECENTS = [
+  {
+    id: 'projet-factures', icone: ReceiptText, type: 'Full stack · en ligne', bandeau: 'Démo à essayer',
+    titre: 'Assistant factures – Fini la double saisie',
+    texte: "Une PME recopie ses factures à la main et des erreurs passent : facture payée deux fois, total faux, mauvais montant. L'application lit chaque facture fournisseur, la compare au bon de commande et explique ce qui ne va pas. Un humain vérifie, valide, puis exporte vers Excel.",
+    contribution: "J'ai défini le besoin, les règles d'alerte et l'architecture, puis piloté le développement jusqu'à la mise en ligne.",
+    tags: ['.NET 9', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'React', 'TypeScript', 'Docker'],
+    images: [
+      { src: '/factures-liste.webp', titre: '1. Les factures à vérifier' },
+      { src: '/factures-detail.webp', titre: "2. L'erreur expliquée sous le champ" },
+      { src: '/factures-telephone.webp', titre: '3. Sur téléphone' },
+    ],
+    liens: [
+      { nom: 'Essayer la démo', url: 'https://assistant-factures.vercel.app', demo: true },
+      { nom: 'Code source', url: 'https://github.com/Sanogo2429/assistant-factures' },
+    ],
+    note: 'Factures fictives. Le premier chargement peut prendre une minute.',
+  },
+  {
+    id: 'projet-dscovoit', icone: Car, type: "Mobile · en développement",
+    titre: "DS Covoit – Le covoiturage en Côte d'Ivoire",
+    texte: "Application mobile pour voyager entre villes ivoiriennes au juste prix : recherche et réservation, publication de trajets, suivi en direct sur la carte, notation, vérification des conducteurs et espace d'administration. En français et en anglais, prix en FCFA.",
+    contribution: "Projet mené à deux, de l'idée à l'application : parcours passager et conducteur, identité visuelle, API et application mobile.",
+    tags: ['React Native', 'Expo', 'TypeScript', 'ASP.NET Core 8', 'PostgreSQL', 'JWT'],
+    images: [
+      { src: '/dscovoit-ecrans.webp', titre: '1. Accueil, recherche et résultats' },
+      { src: '/dscovoit-2.webp', titre: '2. Rechercher un trajet' },
+      { src: '/dscovoit-3.webp', titre: '3. Les trajets trouvés' },
+    ],
+    note: "Trajets et conducteurs d'exemple. Photos d'Abidjan et de Yamoussoukro : Citizen59 (CC BY 3.0) et jbdodane (CC BY 2.0), Wikimedia Commons.",
+  },
+  {
+    id: 'projet-ismoc', icone: Layout, type: 'Entrepreneuriat · en ligne',
+    titre: 'IsMoc Studio – La plateforme de mon agence',
+    texte: "Le site et l'espace client de l'agence web que j'ai cofondée. Le client décrit son projet, suit son avancement, échange par messagerie et retrouve ses factures. Un module « Studio IA » l'aide à donner forme à son idée.",
+    contribution: "Stratégie et conception, puis réalisation de la plateforme : front sur Vercel, API REST sur Render, base PostgreSQL migrée vers Supabase.",
+    tags: ['React', 'TypeScript', 'API REST', 'PostgreSQL', 'Supabase', 'IA'],
+    images: [{ src: '/ismoc-accueil.webp', titre: "Page d'accueil" }],
+    liens: [
+      { nom: 'Voir le site', url: 'https://ismoc-studio-front.vercel.app/', demo: true },
+      { nom: 'Code source', url: 'https://github.com/Sanogo2429/ismoc-studio-front' },
+    ],
+  },
+  {
+    id: 'projet-serre', icone: Sprout, type: 'IoT · 3e place', bandeau: 'Workshop EPSI 2026',
+    titre: 'Serre Connect – Une serre pour mission spatiale',
+    texte: "Projet d'équipe du workshop « Horizon 2080 ». La serre arrose chaque plante selon ses besoins grâce à des capteurs d'humidité et de température, une pompe et un ventilateur. Les mesures sont stockées et affichées en graphiques dans une interface de supervision.",
+    contribution: "Travail en équipe sur la chaîne complète : ESP32 et relais, Raspberry Pi pour les données, interface de supervision.",
+    tags: ['ESP32', 'Raspberry Pi', 'MongoDB', 'Capteurs', 'C++'],
+    images: [{ src: '/serre-connect-3d.webp', titre: 'Illustration 3D du concept' }],
+    liens: [{ nom: 'Code source', url: 'https://github.com/Sanogo2429/Workshop2026-B3-code' }],
+  },
+];
+
 
 const App = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formEtat, setFormEtat] = useState('repos'); // repos | envoi | erreur
   
   // État pour la bulle de bienvenue en bas qui disparaît toute seule
   const [showToast, setShowToast] = useState(true);
@@ -34,36 +97,36 @@ const App = () => {
 
   // Images du projet Bibliothèque
   const biblioSlides = [
-    { src: '/imageprojetbiblio.jpeg', title: '1. Tableau de bord & Gestion des ouvrages' },
-    { src: '/imagebiblio1.jpeg', title: '2. Formulaire d’ajout & validation' }
+    { src: '/imageprojetbiblio.webp', title: '1. Tableau de bord & Gestion des ouvrages' },
+    { src: '/imagebiblio1.webp', title: '2. Formulaire d’ajout & validation' }
   ];
 
   // Médias du projet Gaïa
   const gaiaSlides = [
     { type: 'video', src: '/gaiaprojet1.mp4', title: '1. Présentation de l’équipe' },
     { type: 'video', src: '/gaiaprojet.mp4', title: '2. Démo du système & capteurs' },
-    { type: 'image', src: '/imagegaia.jpeg', title: '3. Équipe sur le stand ESIEA' }
+    { type: 'image', src: '/imagegaia.webp', title: '3. Équipe sur le stand ESIEA' }
   ];
 
  // Médias du projet Cookify (Chemins nettoyés et sécurisés pour Vercel)
   const cookifySlides = [
-    { type: 'image', src: '/cookifyphoto.jpeg', title: '1. Présentation de Cookify' },
-    { type: 'image', src: '/pageacceuilcookify.png', title: '2. Accueil & Découverte' },
-    { type: 'image', src: '/pageinscriptioncookify.png', title: '3. Authentification sécurisée' },
-    { type: 'image', src: '/pageprofilcookify.png', title: '4. Espace Profil Utilisateur' },
-    { type: 'image', src: '/recettepayscookify.png', title: '5. Explorateur de cuisines du monde' },
-    { type: 'image', src: '/selectionmenucookify.png', title: '6. Sélection des menus' },
-    { type: 'image', src: '/menudescriptioncookify.png', title: '7. Fiche détaillée des recettes' },
-    { type: 'image', src: '/cuisinothequecookify.png', title: '8. Cuisinothèque & Ingrédients' }, // Accent retiré (è -> e)
-    { type: 'image', src: '/jeuxcookify.png', title: '9. Quizz & Espace ludique' },
+    { type: 'image', src: '/cookifyphoto.webp', title: '1. Présentation de Cookify' },
+    { type: 'image', src: '/pageacceuilcookify.webp', title: '2. Accueil & Découverte' },
+    { type: 'image', src: '/pageinscriptioncookify.webp', title: '3. Authentification sécurisée' },
+    { type: 'image', src: '/pageprofilcookify.webp', title: '4. Espace Profil Utilisateur' },
+    { type: 'image', src: '/recettepayscookify.webp', title: '5. Explorateur de cuisines du monde' },
+    { type: 'image', src: '/selectionmenucookify.webp', title: '6. Sélection des menus' },
+    { type: 'image', src: '/menudescriptioncookify.webp', title: '7. Fiche détaillée des recettes' },
+    { type: 'image', src: '/cuisinothequecookify.webp', title: '8. Cuisinothèque & Ingrédients' }, // Accent retiré (è -> e)
+    { type: 'image', src: '/jeuxcookify.webp', title: '9. Quizz & Espace ludique' },
     { type: 'video', src: '/videocookify.mp4', title: '10. Démo dynamique de Cookify' } // Extension convertie/normalisée en .mp4 si besoin
   ];
 
   // Images du projet SafeSchool (Chemins corrigés)
   const safeSchoolSlides = [
-    { src: '/s.png', title: '1. Accueil & Choix des Formations' },
-    { src: '/S3.png', title: '2. Mes Parcours & Certificats' },
-    { src: '/s4.png', title: '3. Détail du Cours & Modules' }
+    { src: '/s.webp', title: '1. Accueil & Choix des Formations' },
+    { src: '/S3.webp', title: '2. Mes Parcours & Certificats' },
+    { src: '/s4.webp', title: '3. Détail du Cours & Modules' }
   ];
 
   // Effet pour faire disparaître le toast tout seul après 4 secondes
@@ -99,40 +162,55 @@ const App = () => {
     return () => clearInterval(interval);
   }, [safeSchoolSlides.length, isSafeSchoolPaused, zoomedMedia]);
 
-  const handleSubmit = (e) => {
+  // Envoi réel du message : le succès n'est affiché que si le service l'a bien reçu
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormSubmitted(true);
-    setTimeout(() => setFormSubmitted(false), 5000);
-    e.target.reset();
+    const formulaire = e.currentTarget;
+    setFormEtat('envoi');
+    try {
+      const reponse = await fetch(FORMULAIRE, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(formulaire),
+      });
+      if (!reponse.ok) throw new Error('refus');
+      setFormEtat('repos');
+      setFormSubmitted(true);
+      setTimeout(() => setFormSubmitted(false), 8000);
+    } catch {
+      setFormEtat('erreur');
+    }
   };
 
   const hardSkillsList = [
-    { name: "C#", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg" },
-    { name: ".NET Core", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg" },
-    { name: "React JS", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
-    { name: "Angular", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/angular/angular-original.svg" },
-    { name: "Node JS", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" },
-    { name: "TypeScript", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" },
-    { name: "PHP", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg" },
-    { name: "JavaScript", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" },
-    { name: "Docker", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" },
-    { name: "Kubernetes", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-original.svg" },
-    { name: "MySQL", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" },
-    { name: "Tailwind", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" }
+    { name: "C#", icon: "/logos/csharp.svg" },
+    { name: ".NET Core", icon: "/logos/dotnetcore.svg" },
+    { name: "React", icon: "/logos/react.svg" },
+    { name: "TypeScript", icon: "/logos/typescript.svg" },
+    { name: "JavaScript", icon: "/logos/javascript.svg" },
+    { name: "Java", icon: "/logos/java.svg" },
+    { name: "PHP", icon: "/logos/php.svg" },
+    { name: "Python", icon: "/logos/python.svg" },
+    { name: "Docker", icon: "/logos/docker.svg" },
+    { name: "MySQL", icon: "/logos/mysql.svg" },
+    { name: "PostgreSQL", icon: "/logos/postgresql.svg" },
+    { name: "MongoDB", icon: "/logos/mongodb.svg" },
+    { name: "Arduino", icon: "/logos/arduino.svg" },
+    { name: "Tailwind", icon: "/logos/tailwindcss.svg" }
   ];
 
   const collaborativeToolsList = [
-    { name: "Jira", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jira/jira-original.svg" },
-    { name: "GitHub", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" },
-    { name: "GitLab", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg" },
-    { name: "Figma", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg" },
-    { name: "Trello", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/trello/trello-plain.svg" },
-    { name: "Slack", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/slack/slack-original.svg" },
-    { name: "Notion", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/notion/notion-original.svg" }
+    { name: "Jira", icon: "/logos/jira.svg" },
+    { name: "GitHub", icon: "/logos/github.svg" },
+    { name: "GitLab", icon: "/logos/gitlab.svg" },
+    { name: "Figma", icon: "/logos/figma.svg" },
+    { name: "Trello", icon: "/logos/trello.svg" },
+    { name: "Slack", icon: "/logos/slack.svg" },
+    { name: "Notion", icon: "/logos/notion.svg" }
   ];
 
   return (
-    <div className="min-h-screen bg-[#1c1412] text-[#f4ebd0] font-sans selection:bg-orange-500 selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#1c1412] text-[#f4ebd0] font-sans selection:bg-orange-500 selection:text-white overflow-x-clip">
       
       <style>{`
         @keyframes scrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
@@ -192,6 +270,7 @@ const App = () => {
 
           <div className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-[#f4ebd0]/70">
             <a href="#accueil" className="hover:text-white transition-colors">Accueil</a>
+            <a href="#profil" className="hover:text-white transition-colors">Profil</a>
             <a href="#methodologie" className="hover:text-white transition-colors">Méthodologie</a>
             <a href="#projets" className="hover:text-white transition-colors">Projets</a>
             <a href="#competences" className="hover:text-white transition-colors">Savoirs</a>
@@ -201,7 +280,7 @@ const App = () => {
 
           <div className="hidden md:block">
             <a href="#contact" className="bg-orange-600 hover:bg-orange-500 text-white px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors shadow-lg shadow-orange-600/25">
-              Discutons d'alternance 🚀
+              Travaillons ensemble 🚀
             </a>
           </div>
 
@@ -213,6 +292,7 @@ const App = () => {
         {isMenuOpen && (
           <div className="md:hidden absolute top-full left-0 w-full bg-[#1c1412] border-b border-[#f4ebd0]/10 flex flex-col items-center py-6 gap-6 shadow-2xl">
             <a href="#accueil" onClick={() => setIsMenuOpen(false)} className="text-lg font-medium">Accueil</a>
+            <a href="#profil" onClick={() => setIsMenuOpen(false)} className="text-lg font-medium">Profil</a>
             <a href="#methodologie" onClick={() => setIsMenuOpen(false)} className="text-lg font-medium">Méthodologie</a>
             <a href="#projets" onClick={() => setIsMenuOpen(false)} className="text-lg font-medium">Projets</a>
             <a href="#competences" onClick={() => setIsMenuOpen(false)} className="text-lg font-medium">Savoirs</a>
@@ -222,42 +302,45 @@ const App = () => {
         )}
       </nav>
 
+      {/* ── LE VOYAGE 3D : D'ABIDJAN À PARIS ── */}
+      <Voyage cv={CV} />
+
       {/* ── MAIN CONTENT ── */}
       <main className="pt-28 sm:pt-32 pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-24 sm:space-y-32">
         
         {/* ── HERO SECTION ── */}
-        <section id="accueil" className="space-y-8 sm:space-y-12">
+        <section id="profil" className="scroll-mt-28 space-y-8 sm:space-y-12">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-orange-500 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
-              <Sparkles size={14} /> Disponible Immédiatement pour une alternance d'un an (ou plus)
+              <Sparkles size={14} /> Disponible dès maintenant · stage ou alternance
             </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.15]">
-              Étudiant en Bachelor en Informatique
-            </h1>
+            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.15]">
+              Développeur Full Stack, passionné d'IA
+            </h2>
             <p className="text-base sm:text-2xl font-serif italic text-[#e2a088]">
-              Développement Fullstack, Cloud & DevOps, IA, Management Agile de Projet
+              Web, mobile, API et objets connectés
             </p>
           </div>
 
           <div className="bg-[#261c1a] border border-[#f4ebd0]/10 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center shadow-2xl">
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-block bg-orange-500/10 text-orange-400 text-[10px] sm:text-xs font-bold px-3.5 py-1.5 rounded-full border border-orange-500/25">
-                / Rythme : 3 sem. entreprise / 1 sem. école (ESIEA)
+                Bachelor 3 à l'EPSI · 2 sem. école / 2 sem. entreprise
               </div>
               
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
+              <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
                 Mohamed Ismael Sanogo
-              </h2>
+              </h3>
               
               <p className="text-[#f4ebd0]/80 text-sm sm:text-base md:text-lg leading-relaxed">
-                Passionné par l'architecture logicielle et la gestion rigoureuse de projets informatiques. Je combine une solide maîtrise technique du code (C#, React, PHP, DevOps) à un leadership reconnu en gestion d'équipe Agile, structuration du besoin et assurance qualité des livrables.
+                Je conçois et je mets en ligne des applications web et mobiles complètes : l'interface, l'API et la base de données. J'aime aussi l'IoT, l'analyse de données et tout ce que l'IA permet d'automatiser. Rigoureux et autonome, je cherche une équipe où apporter une vraie contribution dès le premier jour.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
                 <a href="#projets" className="text-center bg-orange-600 hover:bg-orange-500 text-white px-8 py-4 rounded-full font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2">
                   Découvrir mes projets <ArrowRight size={16} />
                 </a>
-                <a href="/cv_alternance_Mohamed_Ismael_Sanogo.pdf" download className="text-center bg-transparent border border-[#f4ebd0]/20 hover:border-[#f4ebd0]/50 text-white px-8 py-4 rounded-full font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2">
+                <a href={CV} download className="text-center bg-transparent border border-[#f4ebd0]/20 hover:border-[#f4ebd0]/50 text-white px-8 py-4 rounded-full font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2">
                   <Download size={16} /> Télécharger mon CV
                 </a>
               </div>
@@ -276,7 +359,7 @@ const App = () => {
         </section>
 
         {/* ── SECTION MÉTHODOLOGIE & DÉMARCHE PRO ── */}
-        <section id="methodologie" className="space-y-8 sm:space-y-12">
+        <section id="methodologie" className="scroll-mt-28 space-y-8 sm:space-y-12">
           <div className="border-b border-[#f4ebd0]/10 pb-6">
             <span className="text-orange-500 text-xs font-bold uppercase tracking-widest">/ Rigueur & Gestion de Projet</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mt-1">Ma Démarche de Travail</h2>
@@ -342,15 +425,15 @@ const App = () => {
             <div className="flex items-start gap-4">
               <CheckCircle2 className="text-orange-400 shrink-0 mt-1" size={20} />
               <div>
-                <h4 className="text-sm font-bold text-white">Maîtrise absolue des livrables</h4>
+                <h4 className="text-sm font-bold text-white">Des livrables tenus</h4>
                 <p className="text-xs text-[#f4ebd0]/70 mt-1">Respect rigoureux du cahier des charges, des attentes métiers et des échéances fixées.</p>
               </div>
             </div>
             <div className="flex items-start gap-4">
               <CheckCircle2 className="text-orange-400 shrink-0 mt-1" size={20} />
               <div>
-                <h4 className="text-sm font-bold text-white">Minimisation zéro erreur</h4>
-                <p className="text-xs text-[#f4ebd0]/70 mt-1">Utilisation intensive d'outils collaboratifs et de tests continus pour sécuriser le code avant livraison.</p>
+                <h4 className="text-sm font-bold text-white">Des erreurs attrapées tôt</h4>
+                <p className="text-xs text-[#f4ebd0]/70 mt-1">Des tests et des relectures en équipe pour sécuriser le code avant la livraison.</p>
               </div>
             </div>
             <div className="flex items-start gap-4">
@@ -364,7 +447,7 @@ const App = () => {
         </section>
 
         {/* ── SECTION COMPÉTENCES : SAVOIR-ÊTRE & SAVOIR-FAIRE ── */}
-        <section id="competences" className="space-y-8 sm:space-y-12">
+        <section id="competences" className="scroll-mt-28 space-y-8 sm:space-y-12">
           <div className="border-b border-[#f4ebd0]/10 pb-6">
             <span className="text-orange-500 text-xs font-bold uppercase tracking-widest">/ Mes Compétences</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mt-1">Savoir-Être & Savoir-Faire</h2>
@@ -436,10 +519,10 @@ const App = () => {
                 <div>
                   <div className="flex items-center gap-3 border-b border-[#f4ebd0]/10 pb-4 mb-3">
                     <Code className="text-orange-400" size={24} />
-                    <h3 className="text-xl font-bold text-white">Savoir-Faire : Développement, Cloud & Data</h3>
+                    <h3 className="text-xl font-bold text-white">Savoir-Faire : Développement, Data & IoT</h3>
                   </div>
                   <ul className="grid grid-cols-2 gap-2 text-xs text-[#f4ebd0]/80 font-mono">
-                    {["C#, React, PHP, JS, Angular", "Architecture MVC & API REST", "SQL, MySQL, Oracle", "Docker & Kubernetes", "AWS, Azure, GCP", "Tests Unitaires & Auto"].map((item, i) => (
+                    {["C#, ASP.NET Core, Java", "React, TypeScript, PHP", "MVC, MVVM & API REST", "MySQL, PostgreSQL, MongoDB", "Docker, Vercel, Supabase", "Arduino, ESP32, C++", "Tests unitaires", "Python (en cours)"].map((item, i) => (
                       <li key={i} className="flex items-center gap-2 bg-[#1c1412] p-2.5 rounded-xl border border-[#f4ebd0]/5">
                         <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>
                         <span className="truncate">{item}</span>
@@ -467,7 +550,7 @@ const App = () => {
         </section>
 
         {/* ── SECTION PROJETS ── */}
-        <section id="projets" className="space-y-8 sm:space-y-12">
+        <section id="projets" className="scroll-mt-28 space-y-8 sm:space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#f4ebd0]/10 pb-6">
             <div>
               <span className="text-orange-500 text-xs font-bold uppercase tracking-widest">/ Mes Projets Phares</span>
@@ -479,12 +562,19 @@ const App = () => {
           </div>
 
           <div className="space-y-8">
+
+            {/* PROJETS RÉCENTS */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+              {PROJETS_RECENTS.map((p) => (
+                <CarteProjet key={p.id} {...p} enPause={!!zoomedMedia} onZoom={setZoomedMedia} />
+              ))}
+            </div>
             
             {/* LIGNE 1 : SAFESCHOOL & COOKIFY */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
               
               {/* PROJET 1 : SAFESCHOOL */}
-              <div className="bg-[#261c1a] border border-orange-500/40 rounded-[2rem] p-5 sm:p-6 flex flex-col justify-between hover:border-orange-500 transition-all duration-300 shadow-2xl relative overflow-hidden h-full">
+              <div id="projet-safeschool" className="scroll-mt-28 bg-[#261c1a] border border-orange-500/40 rounded-[2rem] p-5 sm:p-6 flex flex-col justify-between hover:border-orange-500 transition-all duration-300 shadow-2xl relative overflow-hidden h-full">
                 <div className="absolute top-0 right-0 bg-orange-600 text-white text-[10px] font-mono font-bold px-4 py-1 rounded-bl-2xl uppercase tracking-wider z-30">
                   Leadership & Projets Humains
                 </div>
@@ -733,7 +823,7 @@ const App = () => {
                       <span key={i} className="text-[10px] sm:text-[11px] font-mono bg-[#1c1412] px-2 py-1 rounded-md border border-[#f4ebd0]/5">{t}</span>
                     ))}
                   </div>
-                  <a href="https://github.com/Sanogo2429" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-[#1c1412] hover:bg-orange-600 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors border border-[#f4ebd0]/10">
+                  <a href="https://github.com/Sanogo2429/gestion-de-biblioth-que" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-[#1c1412] hover:bg-orange-600 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors border border-[#f4ebd0]/10">
                     <Github size={15} /> Code Source GitHub
                   </a>
                 </div>
@@ -745,7 +835,7 @@ const App = () => {
         </section>
 
         {/* ── SECTION CV & PARCOURS ── */}
-        <section id="cv" className="space-y-8 sm:space-y-12">
+        <section id="cv" className="scroll-mt-28 space-y-8 sm:space-y-12">
           <div className="border-b border-[#f4ebd0]/10 pb-6">
             <span className="text-orange-500 text-xs font-bold uppercase tracking-widest">/ Parcours Pro & Académique</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mt-1">CV & Expériences</h2>
@@ -757,21 +847,22 @@ const App = () => {
             <div className="bg-[#261c1a] p-4 sm:p-6 rounded-[2rem] border border-[#f4ebd0]/10 shadow-xl flex flex-col h-[500px] lg:h-[650px]">
               <div className="flex justify-between items-center mb-4 shrink-0 px-2 sm:px-0">
                 <span className="font-bold text-xs sm:text-sm text-white">Document CV Officiel</span>
-                <a href="/cv_alternance_Mohamed_Ismael_Sanogo.pdf" download className="bg-orange-600 hover:bg-orange-500 text-white px-3 sm:px-4 py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors">
+                <a href={CV} download className="bg-orange-600 hover:bg-orange-500 text-white px-3 sm:px-4 py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors">
                   <Download size={14} /> <span>Télécharger PDF</span>
                 </a>
               </div>
               <div className="w-full flex-1 bg-white rounded-2xl overflow-hidden border border-[#f4ebd0]/10 pdf-container relative">
-                <iframe src="/cv_alternance_Mohamed_Ismael_Sanogo.pdf" className="absolute top-0 left-0 w-full h-full border-none" title="CV Mohamed Sanogo" />
+                <iframe src={CV} className="absolute top-0 left-0 w-full h-full border-none" title="CV Mohamed Sanogo" />
               </div>
             </div>
 
             {/* Cartes Expériences */}
-            <div className="grid grid-rows-4 gap-4 h-auto lg:h-[650px]">
+            <div className="grid gap-4 h-auto lg:min-h-[650px]">
               {[
                 { date: "Chef de Projet & Web", title: "Chef de Projet – Formation Cyberharcèlement", desc: "Création de la plateforme SafeSchool. Définition des objectifs SMART, découpage en Sprints, gestion d'équipe, animation des réunions et médiation." },
-                { date: "2024 – 2027 · ESIEA Paris", title: "Bachelor Informatique", desc: "Formation approfondie en architecture logicielle, POO, développement Fullstack, DevOps, bases de données et intégration IoT." },
-                { date: "Mai 2025 – Présent (16h/semaine)", title: "Agent de Sûreté Aéroportuaire – CDG", desc: "Contrôle de sécurité exigeant et gestion des flux passagers. Rigueur absolue, gestion du stress et respect strict des règles de sécurité." },
+                { date: "2026 – 2027 · EPSI Paris – Courbevoie", title: "Bachelor Informatique, 3e année", desc: "Développement full stack, tests, Docker, bases de données, machine learning et projets en équipe Agile." },
+                { date: "2024 – 2026 · ESIEA", title: "Bachelor Informatique, 1re et 2e années", desc: "Programmation orientée objet, développement web, bases de données et intégration IoT." },
+                { date: "Mai 2025 – Septembre 2026 · week-ends", title: "Agent de Sûreté Aéroportuaire – CDG", desc: "Contrôle de sécurité exigeant et gestion des flux passagers. Rigueur absolue, gestion du stress et respect strict des règles de sécurité." },
                 { date: "2024 – Présent", title: "Bénévole – Association Marie Charity", desc: "Distribution de repas, logistique des stocks et coordination d'équipes terrain dans un esprit d'entraide." }
               ].map((exp, i) => (
                 <div key={i} className="bg-[#261c1a] p-5 sm:p-6 rounded-3xl border border-[#f4ebd0]/10 shadow-xl flex flex-col justify-center transition-all hover:border-orange-500/30">
@@ -790,10 +881,10 @@ const App = () => {
             <div className="absolute top-0 right-0 w-64 h-64 sm:w-96 sm:h-96 bg-orange-600/10 rounded-full blur-3xl pointer-events-none"></div>
             
             <div className="text-center space-y-3 sm:space-y-4 mb-8 sm:mb-10">
-              <span className="text-orange-500 text-[10px] sm:text-xs font-bold uppercase tracking-widest">/ Contact & Alternance</span>
+              <span className="text-orange-500 text-[10px] sm:text-xs font-bold uppercase tracking-widest">/ Contact</span>
               <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">Prêt à intégrer votre équipe</h2>
               <p className="text-[#f4ebd0]/70 text-xs sm:text-sm">
-                Recherche d'une alternance d'un an (ou plus) · Rythme : 3 semaines en entreprise / 1 semaine à l'ESIEA.
+                Stage ou alternance de 12 mois en apprentissage · 2 semaines école / 2 semaines entreprise · partout en France.
               </p>
             </div>
 
@@ -808,26 +899,31 @@ const App = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[#f4ebd0]/60 mb-2">Votre Nom</label>
-                    <input type="text" required className="w-full bg-[#1c1412] border border-[#f4ebd0]/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-orange-500" placeholder="Jean Dupont" />
+                    <input type="text" name="name" autoComplete="name" aria-label="Votre nom" required className="w-full bg-[#1c1412] border border-[#f4ebd0]/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-orange-500" placeholder="Jean Dupont" />
                   </div>
                   <div>
                     <label className="block text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[#f4ebd0]/60 mb-2">Votre Email</label>
-                    <input type="email" required className="w-full bg-[#1c1412] border border-[#f4ebd0]/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-orange-500" placeholder="jean@exemple.com" />
+                    <input type="email" name="email" autoComplete="email" aria-label="Votre email" required className="w-full bg-[#1c1412] border border-[#f4ebd0]/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-orange-500" placeholder="jean@exemple.com" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[#f4ebd0]/60 mb-2">Message</label>
-                  <textarea rows={4} required className="w-full bg-[#1c1412] border border-[#f4ebd0]/15 rounded-xl px-4 py-3 text-white text-sm resize-none focus:outline-none focus:border-orange-500" placeholder="Bonjour Mohamed, nous souhaitons échanger avec vous pour une opportunité d'alternance..." />
+                  <textarea name="message" aria-label="Message" rows={4} required className="w-full bg-[#1c1412] border border-[#f4ebd0]/15 rounded-xl px-4 py-3 text-white text-sm resize-none focus:outline-none focus:border-orange-500" placeholder="Bonjour Mohamed, nous souhaitons échanger avec vous pour un stage ou une alternance..." />
                 </div>
-                <button type="submit" className="w-full py-3.5 sm:py-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-[10px] sm:text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-xl shadow-orange-600/30 transition-all">
-                  <Send size={15} /> Envoyer le message
+                <button type="submit" disabled={formEtat === 'envoi'} className="disabled:opacity-60 w-full py-3.5 sm:py-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-[10px] sm:text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-xl shadow-orange-600/30 transition-all">
+                  <Send size={15} /> {formEtat === 'envoi' ? 'Envoi en cours…' : 'Envoyer le message'}
                 </button>
+                {formEtat === 'erreur' && (
+                  <p role="alert" className="text-sm text-orange-200 text-center">
+                    Le message n'est pas parti. Écrivez-moi directement à <a href={`mailto:${EMAIL}`} className="underline font-bold">{EMAIL}</a>.
+                  </p>
+                )}
               </form>
             )}
 
             <div className="mt-8 pt-6 border-t border-[#f4ebd0]/10 flex flex-wrap items-center justify-center gap-6 text-xs font-mono text-[#f4ebd0]/60">
-              <a href="mailto:msanogo@et.esiea.fr" className="hover:text-white transition-colors flex items-center gap-2">
-                <Mail size={14} className="text-orange-400" /> msanogo@et.esiea.fr
+              <a href={`mailto:${EMAIL}`} className="hover:text-white transition-colors flex items-center gap-2">
+                <Mail size={14} className="text-orange-400" /> {EMAIL}
               </a>
               <a href="https://linkedin.com/in/mohamed-ismael-sanogo" target="_blank" rel="noreferrer" className="hover:text-white transition-colors flex items-center gap-2">
                 <Linkedin size={14} className="text-orange-400" /> LinkedIn
@@ -840,8 +936,8 @@ const App = () => {
 
       {/* FOOTER */}
       <footer className="border-t border-[#f4ebd0]/10 py-8 sm:py-12 px-6 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] sm:text-xs font-mono text-[#f4ebd0]/50 text-center sm:text-left">
-        <p>© 2026 Mohamed Ismael Sanogo · Disponible pour des opportunités d'alternance.</p>
-        <p>Etudiant en Informatique</p>
+        <p>© 2026 Mohamed Ismael Sanogo · Disponible en stage ou en alternance.</p>
+        <p>D'Abidjan à Paris</p>
       </footer>
     </div>
   );
