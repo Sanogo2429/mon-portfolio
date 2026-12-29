@@ -134,7 +134,7 @@ void main(){ float r = length(vUv - 0.5) * 2.0;
 const TRACE_FRAG = `
 uniform float avance; varying vec2 vUv;
 void main(){ if (vUv.x > avance) discard; float tete = smoothstep(avance - 0.09, avance, vUv.x);
-  gl_FragColor = vec4(mix(vec3(1.0, 0.6, 0.25), vec3(1.0), tete), 0.35 + 0.65 * tete); }`;
+  gl_FragColor = vec4(mix(vec3(1.0, 0.86, 0.55), vec3(1.0), tete), 0.35 + 0.65 * tete); }`;
 
 export function creerVoyage(canvas, { calme = false, leger = false, surProjet, surPret, surPerte } = {}) {
   const rendu = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });

@@ -1,3 +1,36 @@
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/hanken-grotesk';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-nuit font-sans antialiased; }
+  :focus-visible { outline: 3px solid #1D49C6; outline-offset: 3px; }
+  .sombre :focus-visible { outline-color: #F7CF6B; }
+}
+
+@layer components {
+  .bouton-bleu { @apply inline-flex items-center justify-center gap-2 rounded-md bg-lagune px-5 py-3 font-semibold text-white transition-colors hover:bg-nuit; }
+  .bouton-clair { @apply inline-flex items-center justify-center gap-2 rounded-md bg-white px-5 py-3 font-semibold text-nuit transition-colors hover:bg-phare; }
+  .lien { @apply underline decoration-nuit/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-lagune hover:text-lagune; }
+  .titre-section { @apply font-titre text-4xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl; }
+}
+
+/* Bandeaux de logos, petit message d'accueil et diaporamas */
+@keyframes defile { to { transform: translateX(-50%); } }
+@keyframes monte { from { opacity: 0; transform: translateY(20px); } }
+@keyframes apparait { from { opacity: 0; } }
+.defile { display: flex; width: max-content; animation: defile 42s linear infinite; }
+.defile-inverse { animation-direction: reverse; animation-duration: 34s; }
+.defile:hover { animation-play-state: paused; }
+.monte { animation: monte .5s ease-out both; }
+.apparait { animation: apparait .5s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .defile, .monte, .apparait { animation: none; }
+  .defile { flex-wrap: wrap; width: auto; }
+}
