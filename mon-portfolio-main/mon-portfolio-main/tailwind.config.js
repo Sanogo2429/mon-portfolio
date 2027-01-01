@@ -3,18 +3,17 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
-      // Palette « heure bleue » : prise dans les photos d'Abidjan et de Paris
+      // Palette de la signalétique d'aéroport : panneaux noirs, flèches jaunes, sol gris clair
       colors: {
-        nuit: '#0A1A33',
-        lagune: '#1D49C6',
-        brume: '#EDF1F7',
-        ardoise: '#4D5C76',
-        phare: '#F7CF6B', // la lumière de la tour Eiffel : uniquement sur fond sombre, par petites touches
+        encre: '#17191C',
+        volet: '#2B2E33',
+        jaune: '#FFD400',
+        sol: '#E1E5E8',
+        gris: '#50565E',
+        vert: '#2FBF71',
       },
-      fontFamily: {
-        titre: ['"Bricolage Grotesque Variable"', 'system-ui', 'sans-serif'],
-        sans: ['"Hanken Grotesk Variable"', 'system-ui', 'sans-serif'],
-      },
+      // B612 : la police dessinée pour les écrans de cockpit
+      fontFamily: { sans: ['B612', 'Verdana', 'sans-serif'] },
     },
   },
   plugins: [],

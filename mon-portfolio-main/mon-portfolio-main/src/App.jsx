@@ -1,48 +1,48 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, Menu, X } from 'lucide-react';
+import { ArrowDown, X } from 'lucide-react';
 import Voyage from './voyage/Voyage.jsx';
-import Projet from './Projet.jsx';
+import Badge from './Badge.jsx';
+import Controle from './Controle.jsx';
+import Hublots from './Hublots.jsx';
+import Tableau from './Tableau.jsx';
+import { Panneau, Signal } from './Signal.jsx';
 import {
-  CHEMINS, CREDITS, CV, EMAIL, FORMULAIRE, GITHUB, INFOS, LINKEDIN, LOGOS_CODE, LOGOS_EQUIPE, METHODE, PARCOURS, PASSIONS, PROJETS, PROJETS_ECOLE, SAVOIRS,
+  CHEMINS, CREDITS, CV, EMAIL, FORMULAIRE, GITHUB, INFOS, LINKEDIN, METHODE, PARCOURS, PORTES, PROJETS, PROJETS_ECOLE, SAVOIRS,
 } from './contenu.js';
-
-const MENU = [['Profil', '#profil'], ['Projets', '#projets'], ['Méthode', '#methode'], ['Savoir-faire', '#savoirs'], ['Parcours', '#parcours'], ['Mon univers', '#univers']];
 
 const Entete = () => {
   const [ouvert, setOuvert] = useState(false);
-  const [jour, setJour] = useState(false);
   const [ici, setIci] = useState('');
 
-  // Sombre pendant le voyage, clair une fois le jour levé
+  // La porte où se trouve le visiteur s'allume dans le panneau
   useEffect(() => {
-    const lire = () => {
-      setJour((document.getElementById('profil')?.getBoundingClientRect().top ?? 1) < 90);
-      // La rubrique en cours est soulignée dans le menu
-      const vues = [...MENU.map(([, lien]) => lien), '#contact'].filter((lien) => (document.querySelector(lien)?.getBoundingClientRect().top ?? Infinity) < window.innerHeight * 0.4);
-      setIci(vues.at(-1) ?? '');
-    };
+    const lire = () => setIci(PORTES.map(([, , lien]) => lien).filter((lien) => (document.querySelector(lien)?.getBoundingClientRect().top ?? Infinity) < window.innerHeight * 0.4).at(-1) ?? '');
     lire();
     window.addEventListener('scroll', lire, { passive: true });
     return () => window.removeEventListener('scroll', lire);
   }, []);
 
-  const clair = jour || ouvert;
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${clair ? 'bg-white text-nuit border-b border-nuit/10' : 'sombre text-white bg-gradient-to-b from-black/60 to-transparent'}`}>
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 h-[4.5rem] flex items-center justify-between">
-        <a href="#accueil" className="font-titre font-semibold text-xl tracking-[-0.02em]">Mohamed Sanogo</a>
-        <nav aria-label="Menu principal" className="hidden lg:flex items-center gap-7 font-medium">
-          {MENU.map(([nom, lien]) => <a key={lien} href={lien} aria-current={ici === lien ? 'true' : undefined} className={`underline-offset-8 decoration-2 hover:underline ${ici === lien ? 'underline text-lagune' : ''}`}>{nom}</a>)}
-          <a href="#contact" className={clair ? 'bouton-bleu !py-2.5' : 'bouton-clair !py-2.5'}>Me contacter</a>
+    <header className="sombre fixed inset-x-0 top-0 z-40 bg-encre/[.985] text-white">
+      <div className="h-14 flex items-stretch justify-between">
+        <a href="#accueil" className="px-4 sm:px-6 flex items-center font-bold text-lg tracking-[-0.02em]">Mohamed Sanogo</a>
+        <nav aria-label="Menu principal" className="hidden lg:flex items-stretch">
+          {PORTES.map(([porte, nom, lien]) => (
+            <a key={lien} href={lien} aria-current={ici === lien ? 'true' : undefined} className={`group flex items-center gap-2.5 px-3.5 xl:px-5 text-[15px] transition-colors ${ici === lien ? 'bg-jaune text-encre' : 'hover:bg-volet'}`}>
+              <span aria-hidden="true" className={`w-6 h-7 grid place-items-center font-bold ${ici === lien ? 'bg-encre text-jaune' : 'bg-jaune text-encre'}`}>{porte}</span>{nom}
+            </a>
+          ))}
         </nav>
-        <button type="button" className="lg:hidden p-2 -mr-2" aria-expanded={ouvert} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setOuvert(!ouvert)}>
-          {ouvert ? <X size={26} /> : <Menu size={26} />}
-        </button>
+        <button type="button" className="lg:hidden px-5 bg-jaune text-encre font-bold" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>{ouvert ? 'Fermer' : 'Menu'}</button>
       </div>
       {ouvert && (
-        <nav aria-label="Menu principal" className="lg:hidden px-5 pb-6 bg-white">
-          {[...MENU, ['Me contacter', '#contact']].map(([nom, lien]) => (
-            <a key={lien} href={lien} onClick={() => setOuvert(false)} className="block py-3.5 border-t border-nuit/10 font-titre text-2xl font-semibold">{nom}</a>
+        <nav aria-label="Menu principal" className="lg:hidden border-t-2 border-volet">
+          {PORTES.map(([porte, nom, lien]) => (
+            <a key={lien} href={lien} onClick={() => setOuvert(false)} className="flex items-stretch border-b-2 border-volet text-2xl font-bold">
+              <span aria-hidden="true" className="w-16 h-16 grid place-items-center bg-jaune text-encre text-3xl">{porte}</span>
+              <span className="self-center px-5 flex-1">{nom}</span>
+              <ArrowDown aria-hidden="true" className="self-center mr-5 text-jaune" strokeWidth={2.6} />
+            </a>
           ))}
         </nav>
       )}
@@ -60,29 +60,17 @@ const Loupe = ({ media, fermer }) => {
     return () => { window.removeEventListener('keydown', touche); avant?.focus?.({ preventScroll: true }); };
   }, [fermer]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={media.titre} className="sombre fixed inset-0 z-50 bg-nuit/95 grid place-items-center p-4" onClick={fermer}>
-      <button ref={bouton} type="button" onClick={fermer} aria-label="Fermer" className="absolute top-4 right-4 w-11 h-11 grid place-items-center rounded-full bg-white text-nuit"><X size={22} /></button>
+    <div role="dialog" aria-modal="true" aria-label={media.titre} className="sombre fixed inset-0 z-50 bg-encre/95 grid place-items-center p-4" onClick={fermer}>
+      <button ref={bouton} type="button" onClick={fermer} aria-label="Fermer" className="absolute top-0 right-0 w-14 h-14 grid place-items-center bg-jaune text-encre"><X size={26} strokeWidth={2.6} /></button>
       <div onClick={(e) => e.stopPropagation()}>
         {media.type === 'video'
-          ? <video src={media.src} controls autoPlay className="max-w-full max-h-[84vh] rounded-md" />
-          : <img src={media.src} alt={media.titre} className="max-w-full max-h-[84vh] rounded-md" />}
+          ? <video src={media.src} controls autoPlay className="max-w-full max-h-[80vh]" />
+          : <img src={media.src} alt={media.titre} className="max-w-full max-h-[80vh]" />}
         <p className="mt-3 text-center text-white">{media.titre}</p>
       </div>
     </div>
   );
 };
-
-const Bandeau = ({ logos, inverse }) => (
-  <div className="overflow-hidden">
-    <ul className={`defile ${inverse ? 'defile-inverse' : ''}`}>
-      {[0, 1].flatMap((tour) => logos.map((l) => (
-        <li key={`${tour}-${l.nom}`} aria-hidden={tour === 1} className="flex items-center gap-3 pr-12 py-3 shrink-0 text-lg font-medium">
-          <img src={l.icone} alt="" className="w-8 h-8 object-contain" />{l.nom}
-        </li>
-      )))}
-    </ul>
-  </div>
-);
 
 const Contact = () => {
   const [etat, setEtat] = useState('repos'); // repos, envoi, envoye, erreur
@@ -98,54 +86,54 @@ const Contact = () => {
       setEtat('erreur');
     }
   };
-  const champ = 'mt-2 w-full rounded-md border border-white/30 bg-nuit/60 px-4 py-3 text-white placeholder:text-white/55 focus:border-phare focus:outline-none focus:ring-2 focus:ring-phare/60';
+  const trou = 'bg-transparent border-0 border-b-4 border-jaune text-jaune placeholder:text-white/60 px-1 py-1 focus:outline-none focus:bg-white/10 rounded-none';
 
   return (
-    <section id="contact" className="sombre relative bg-nuit text-white overflow-hidden">
+    <section id="contact" className="sombre relative text-white bg-encre scroll-mt-14">
       <img src="/voyage/pont-ado-m.webp" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_38%]" />
-      <div className="absolute inset-0 bg-gradient-to-b from-nuit/70 via-nuit/75 to-nuit" />
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 py-24 sm:py-32 grid lg:grid-cols-2 gap-14 lg:gap-20">
-        <div>
-          <h2 className="titre-section">Parlons de votre équipe.</h2>
-          <p className="mt-6 text-lg text-white/90 leading-relaxed max-w-[46ch]">Un stage, une alternance ou une simple question : écrivez-moi, je réponds vite.</p>
-          <ul className="mt-9 space-y-3 text-lg font-medium">
-            <li><a href={`mailto:${EMAIL}`} className="underline decoration-white/40 decoration-2 underline-offset-[6px] hover:decoration-phare break-all">{EMAIL}</a></li>
-            <li><a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="underline decoration-white/40 decoration-2 underline-offset-[6px] hover:decoration-phare">LinkedIn</a></li>
-            <li><a href={GITHUB} target="_blank" rel="noopener noreferrer" className="underline decoration-white/40 decoration-2 underline-offset-[6px] hover:decoration-phare">GitHub</a></li>
-          </ul>
-        </div>
+      <div className="absolute inset-0 bg-[#06102B]/80" />
+      <div className="relative max-w-[88rem] mx-auto px-4 sm:px-8">
+        <Panneau porte="F">Contact</Panneau>
         {etat === 'envoye' ? (
-          <div role="status" className="self-start border-l-4 border-phare pl-6">
-            <p className="font-titre text-3xl font-semibold">Message envoyé.</p>
-            <p className="mt-2 text-lg text-white/90">Merci. Je vous réponds par e-mail.</p>
-          </div>
+          <p role="status" className="py-28 text-4xl sm:text-6xl font-bold leading-tight tracking-[-0.03em] max-w-[16ch]">Message envoyé. Merci, je vous réponds par e-mail.</p>
         ) : (
-          <form onSubmit={envoyer} className="space-y-5 font-medium">
-            <div className="grid sm:grid-cols-2 gap-5">
-              <label className="block">Votre nom<input type="text" name="name" autoComplete="name" required className={champ} /></label>
-              <label className="block">Votre e-mail<input type="email" name="email" autoComplete="email" required className={champ} /></label>
-            </div>
-            <label className="block">Votre message<textarea name="message" rows={5} required className={`${champ} resize-y`} /></label>
-            <button type="submit" disabled={etat === 'envoi'} className="bouton-clair disabled:opacity-60">{etat === 'envoi' ? 'Envoi en cours…' : 'Envoyer le message'}</button>
+          <form onSubmit={envoyer} className="py-16 sm:py-24 max-w-5xl text-2xl sm:text-[2.6rem] leading-[1.55] sm:leading-[1.6] font-bold tracking-[-0.02em]">
+            <p>
+              Bonjour Mohamed, je m’appelle{' '}
+              <input type="text" name="name" autoComplete="name" required aria-label="Votre nom" placeholder="votre nom" className={`${trou} w-full sm:w-[11em]`} />
+            </p>
+            <p className="mt-3">et je vous écris parce que</p>
+            <textarea name="message" rows={2} required aria-label="Votre message" placeholder="votre message" className={`${trou} mt-2 w-full resize-y leading-snug`} />
+            <p className="mt-3">
+              Vous pouvez me répondre à{' '}
+              <input type="email" name="email" autoComplete="email" required aria-label="Votre e-mail" placeholder="votre e-mail" className={`${trou} w-full sm:w-[14em]`} />
+            </p>
+            <div className="mt-12 text-lg tracking-normal leading-normal"><Signal type="submit" jaune fleche="dehors" disabled={etat === 'envoi'}>{etat === 'envoi' ? 'Envoi en cours…' : 'Envoyer le message'}</Signal></div>
             {etat === 'erreur' && (
-              <p role="alert" className="text-phare">Le message n'est pas parti. Écrivez directement à <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a>.</p>
+              <p role="alert" className="mt-6 text-lg leading-relaxed tracking-normal text-jaune">Le message n'est pas parti. Écrivez directement à <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a>.</p>
             )}
           </form>
         )}
       </div>
-      <footer className="relative max-w-7xl mx-auto px-5 sm:px-6 py-8 border-t border-white/20 flex flex-col md:flex-row justify-between gap-5 text-sm text-white/80">
-        <p>Mohamed Ismael Sanogo, 2026</p>
-        <details className="max-w-lg">
-          <summary className="cursor-pointer hover:text-white">Crédits photos du voyage</summary>
-          <p className="mt-3 leading-relaxed">
-            Photos recadrées et retouchées, via Wikimedia Commons :{' '}
-            {CREDITS.map((c, i) => (
-              <React.Fragment key={c.url}>
-                {i > 0 && ', '}<a className="underline hover:text-white" href={c.url} target="_blank" rel="noopener noreferrer">{c.sujet}</a> {c.auteur} (<a className="underline hover:text-white" href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a>)
-              </React.Fragment>
-            ))}. Serre spatiale et images de la Terre : NASA.
+      <footer className="relative bg-encre">
+        <div className="max-w-[88rem] mx-auto px-4 sm:px-8 py-8 flex flex-wrap items-start justify-between gap-x-12 gap-y-6">
+          <p className="flex flex-wrap gap-x-8 gap-y-3">
+            <a href={`mailto:${EMAIL}`} className="lien break-all">{EMAIL}</a>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="lien">LinkedIn</a>
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="lien">GitHub</a>
           </p>
-        </details>
+          <details className="max-w-xl text-sm text-white/80">
+            <summary className="cursor-pointer hover:text-white">Crédits photos</summary>
+            <p className="mt-3 leading-relaxed">
+              Photos recadrées et retouchées, via Wikimedia Commons :{' '}
+              {CREDITS.map((c, i) => (
+                <React.Fragment key={c.url}>
+                  {i > 0 && ', '}<a className="underline hover:text-white" href={c.url} target="_blank" rel="noopener noreferrer">{c.sujet}</a> {c.auteur} (<a className="underline hover:text-white" href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a>)
+                </React.Fragment>
+              ))}. Serre spatiale et images de la Terre : NASA.
+            </p>
+          </details>
+        </div>
       </footer>
     </section>
   );
@@ -166,139 +154,120 @@ const App = () => {
       <Entete />
       {media && <Loupe media={media} fermer={fermer} />}
       {accueil && (
-        <p className="monte hidden sm:block fixed top-24 right-6 z-30 rounded-md bg-white text-nuit px-5 py-3 font-medium shadow-lg">Bienvenue sur mon portfolio, bonne visite !</p>
+        <p className="monte hidden sm:block fixed top-14 right-0 z-30 bg-jaune text-encre px-6 py-3 font-bold">Bienvenue sur mon portfolio, bonne visite !</p>
       )}
 
       <Voyage cv={CV} />
-      {/* Le jour se lève : du noir de l'espace au blanc de la page */}
-      <div aria-hidden="true" className="h-[38vh] bg-[linear-gradient(#000,#0A1A33_22%,#2C5AA8_52%,#A9C4EA_78%,#fff)]" />
 
       <main>
-        <section id="profil" className="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-6 pt-10 pb-24 sm:pb-36 grid lg:grid-cols-12 gap-x-12 gap-y-12 items-end">
-          <div className="lg:col-span-8">
-            <h2 className="font-titre font-semibold text-[2.6rem] leading-[1] sm:text-7xl lg:text-[5.2rem] tracking-[-0.035em]">Je construis des applications complètes, de l’écran à la base de données.</h2>
-            <p className="mt-8 text-lg sm:text-xl text-ardoise leading-relaxed max-w-[58ch]">Je m’appelle Mohamed Ismael Sanogo, développeur full stack passionné d’IA. J’aime partir d’un vrai problème, une facture payée deux fois ou un trajet introuvable, et livrer l’outil qui le règle.</p>
-            <p className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <a href="#projets" className="bouton-bleu">Voir mes projets</a>
-              <a href={CV} download className="lien font-semibold">Télécharger mon CV</a>
-            </p>
-          </div>
-          <div className="lg:col-span-4">
-            <div className="rounded-md overflow-hidden bg-[linear-gradient(#2F63B4,#A9C4EA_75%,#DCE7F6)] max-w-sm lg:max-w-none">
-              <img src="/maphoto.png" alt="Mohamed Ismael Sanogo" width="433" height="577" className="w-full aspect-[4/5] object-cover object-bottom scale-110 origin-bottom" />
+        <section id="profil" className="scroll-mt-14 bg-jaune">
+          <div className="max-w-[88rem] mx-auto px-4 sm:px-8 grid lg:grid-cols-[1fr_24rem] gap-x-12">
+            <div className="order-2 lg:order-1 pt-12 lg:pt-28 pb-14 lg:pb-24">
+              <h2 className="text-[2.3rem] sm:text-6xl xl:text-[5.1rem] leading-[1.02] tracking-[-0.045em]">Je construis des applications complètes, de l’écran à la base de données.</h2>
+              <p className="mt-8 text-lg sm:text-xl leading-relaxed max-w-[56ch]">Je m’appelle Mohamed Ismael Sanogo, développeur full stack passionné d’IA. J’aime partir d’un vrai problème, une facture payée deux fois ou un trajet introuvable, et livrer l’outil qui le règle.</p>
+              <dl className="mt-10 border-t-4 border-encre">
+                {INFOS.map(([cle, valeur]) => (
+                  <div key={cle} className="py-3.5 border-b-2 border-encre sm:grid sm:grid-cols-[10rem_1fr]"><dt className="font-bold">{cle}</dt><dd className="leading-relaxed">{valeur}</dd></div>
+                ))}
+              </dl>
+              <p className="mt-9"><Signal href={CV} download fleche="fichier">Télécharger mon CV</Signal></p>
             </div>
+            <div className="order-1 lg:order-2 lg:pb-16"><Badge /></div>
           </div>
-          <dl className="lg:col-span-12 border-t-2 border-nuit grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10">
-            {INFOS.map(([cle, valeur]) => (
-              <div key={cle} className="py-5 border-b border-nuit/15 lg:border-b-0"><dt className="font-semibold">{cle}</dt><dd className="mt-1 text-ardoise leading-relaxed">{valeur}</dd></div>
+        </section>
+
+        {/* Le panneau d'orientation */}
+        <nav aria-label="Par où commencer" className="sombre bg-encre text-white">
+          <ul className="max-w-[88rem] mx-auto sm:px-8 grid sm:grid-cols-2 xl:grid-cols-4">
+            {CHEMINS.map(([porte, question, reponse, lien]) => (
+              <li key={lien} className="border-b-2 border-volet xl:border-b-0 xl:border-l-2 xl:last:border-r-2">
+                <a href={lien} className="group h-full p-4 sm:p-6 grid grid-cols-[auto_1fr_auto] gap-x-4 items-center xl:items-start transition-colors hover:bg-jaune hover:text-encre">
+                  <span aria-hidden="true" className="w-12 h-14 grid place-items-center bg-jaune text-encre text-3xl font-bold group-hover:bg-encre group-hover:text-jaune">{porte}</span>
+                  <span><span className="block font-bold text-lg leading-snug">{question}</span><span className="block mt-1 text-white/80 group-hover:text-encre">{reponse}</span></span>
+                  <ArrowDown aria-hidden="true" size={26} strokeWidth={2.6} className="text-jaune group-hover:text-encre" />
+                </a>
+              </li>
             ))}
-          </dl>
-          <nav aria-label="Par où commencer" className="lg:col-span-12 grid lg:grid-cols-12 gap-x-12 gap-y-6">
-            <h2 className="lg:col-span-4 font-titre text-3xl sm:text-4xl font-semibold tracking-[-0.025em]">Par où commencer ?</h2>
-            <ul className="lg:col-span-8 border-t-2 border-nuit">
-              {CHEMINS.map(([question, reponse, lien]) => (
-                <li key={lien} className="border-b border-nuit/15">
-                  <a href={lien} className="group grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_1fr_auto] items-center gap-x-6 py-4 transition-colors hover:text-lagune">
-                    <span className="font-titre text-xl font-semibold tracking-[-0.01em]">{question}</span>
-                    <span className="text-ardoise group-hover:text-lagune row-start-2 sm:row-start-auto">{reponse}</span>
-                    <ArrowDown size={20} aria-hidden="true" className="row-span-2 sm:row-span-1 text-lagune transition-transform group-hover:translate-y-1" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </section>
+          </ul>
+        </nav>
 
-        <section id="projets" className="scroll-mt-24 max-w-7xl mx-auto px-5 sm:px-6 pb-24 sm:pb-36">
-          <h2 className="titre-section max-w-[14ch]">Des outils qui servent à quelqu’un.</h2>
-          <div className="mt-14 sm:mt-20 space-y-20 sm:space-y-28">
-            {PROJETS.map((p) => <Projet key={p.id} {...p} enPause={!!media} onZoom={setMedia} />)}
-          </div>
-          <h2 className="titre-section !text-3xl sm:!text-5xl mt-28 sm:mt-40 pt-10 border-t-2 border-nuit">Là où j’ai appris</h2>
-          <div className="mt-12 grid md:grid-cols-2 gap-x-12 gap-y-20">
-            {PROJETS_ECOLE.map((p) => <Projet key={p.id} {...p} compact enPause={!!media} onZoom={setMedia} />)}
+        <section id="projets" className="scroll-mt-14 max-w-[88rem] mx-auto sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-32">
+          <Panneau porte="B">Projets</Panneau>
+          <div className="mt-6 sm:mt-10 space-y-6 sm:space-y-10">
+            <Tableau titre="Mes projets" projets={PROJETS} premier onZoom={setMedia} />
+            <Tableau titre="Projets d’école et d’apprentissage" projets={PROJETS_ECOLE} onZoom={setMedia} />
           </div>
         </section>
 
-        <section id="methode" className="scroll-mt-16 bg-brume">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 py-24 sm:py-32">
-            <h2 className="titre-section">Comment je travaille</h2>
-            <ol className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12">
-              {METHODE.map(([nom, texte], i) => (
-                <li key={nom} className="border-t-2 border-nuit pt-5">
-                  <h3 className="font-titre text-2xl font-semibold tracking-[-0.02em]"><span className="text-lagune">{i + 1}.</span> {nom}</h3>
-                  <p className="mt-3 text-ardoise leading-relaxed">{texte}</p>
-                </li>
-              ))}
-            </ol>
+        <section id="savoirs" className="scroll-mt-14 bg-white">
+          <div className="max-w-[88rem] mx-auto sm:px-8 pt-16 sm:pt-24">
+            <Panneau porte="C">Savoir-faire</Panneau>
+            <p className="px-4 sm:px-0 py-10 sm:py-14 text-2xl sm:text-4xl font-bold leading-[1.2] tracking-[-0.025em] max-w-[30ch]">À Roissy, je travaillais au contrôle de sûreté. Ici, c’est ma valise qui passe aux rayons X.</p>
           </div>
-        </section>
-
-        <section id="savoirs" className="scroll-mt-16 py-24 sm:py-36">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-12 gap-x-12 gap-y-10">
-            <div className="lg:col-span-4">
-              <h2 className="titre-section">Savoir-faire</h2>
-              <p className="mt-6 text-ardoise leading-relaxed max-w-[40ch]">Je n’affiche que ce que j’ai vraiment utilisé dans un projet, à l’école ou pour moi.</p>
+          <Controle />
+          <div className="max-w-[88rem] mx-auto px-4 sm:px-8 py-16 sm:py-24 grid lg:grid-cols-2 gap-x-20 gap-y-16">
+            <div>
+              <h3 className="text-3xl sm:text-4xl tracking-[-0.03em]">Dans ma valise</h3>
+              <dl className="mt-7 border-t-4 border-encre">
+                {SAVOIRS.map(([domaine, liste]) => <div key={domaine} className="py-4 border-b-2 border-sol"><dt className="font-bold text-lg">{domaine}</dt><dd className="mt-0.5 text-gris leading-relaxed">{liste}</dd></div>)}
+              </dl>
             </div>
-            <dl className="lg:col-span-8 border-t-2 border-nuit">
-              {SAVOIRS.map(([domaine, liste]) => (
-                <div key={domaine} className="py-5 border-b border-nuit/15 sm:grid sm:grid-cols-[13rem_1fr] sm:items-baseline">
-                  <dt className="font-titre text-xl font-semibold tracking-[-0.01em]">{domaine}</dt><dd className="mt-1 sm:mt-0 text-lg text-ardoise">{liste}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="mt-16 space-y-2">
-            <Bandeau logos={LOGOS_CODE} />
-            <Bandeau logos={[...LOGOS_EQUIPE, ...LOGOS_EQUIPE]} inverse />
-          </div>
-        </section>
-
-        <section id="parcours" className="scroll-mt-16 bg-brume">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 py-24 sm:py-32 grid lg:grid-cols-12 gap-x-12 gap-y-14">
-            <div className="lg:col-span-8">
-              <h2 className="titre-section">Parcours</h2>
-              <ol className="mt-12 border-t-2 border-nuit">
-                {PARCOURS.map(([date, titre, lieu, texte]) => (
-                  <li key={date} className="py-6 border-b border-nuit/15 sm:grid sm:grid-cols-[9rem_1fr]">
-                    <p className="font-semibold text-lagune tabular-nums">{date}</p>
-                    <div>
-                      <h3 className="font-titre text-xl sm:text-2xl font-semibold tracking-[-0.015em]">{titre}</h3>
-                      <p className="font-medium">{lieu}</p>
-                      {texte && <p className="mt-2 text-ardoise leading-relaxed max-w-[62ch]">{texte}</p>}
-                    </div>
+            <div>
+              <h3 className="text-3xl sm:text-4xl tracking-[-0.03em]">Ma méthode, dans l’ordre</h3>
+              <ol className="mt-7 relative">
+                {METHODE.map(([nom, texte], i) => (
+                  <li key={nom} className="relative grid grid-cols-[3rem_1fr] gap-x-5 pb-8 last:pb-0">
+                    {i < METHODE.length - 1 && <span aria-hidden="true" className="absolute left-[1.35rem] top-0 bottom-0 w-1.5 bg-jaune" />}
+                    <span aria-hidden="true" className="relative w-12 h-12 rounded-full bg-jaune border-4 border-encre grid place-items-center text-xl font-bold">{i + 1}</span>
+                    <div className="pt-2"><h4 className="font-bold text-xl">{nom}</h4><p className="mt-1 text-gris leading-relaxed">{texte}</p></div>
                   </li>
                 ))}
               </ol>
             </div>
-            <div className="lg:col-span-4 lg:pt-28">
-              <a href={CV} target="_blank" rel="noopener noreferrer" className="block shadow-[0_18px_50px_rgba(10,26,51,.18)]" aria-label="Ouvrir mon CV en PDF">
-                <img src="/cv-apercu.webp" alt="Aperçu de mon CV" loading="lazy" className="w-full" />
-              </a>
-              <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 font-semibold">
-                <a href={CV} download className="bouton-bleu">Télécharger mon CV</a>
-                <a href={CV} target="_blank" rel="noopener noreferrer" className="lien">L’ouvrir</a>
-              </p>
+          </div>
+        </section>
+
+        <section id="parcours" className="scroll-mt-14 relative">
+          <img src="/voyage/roissy-m.webp" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="relative max-w-[88rem] mx-auto px-4 sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-32">
+            <div className="-mx-4 sm:mx-0"><Panneau porte="D">Parcours</Panneau></div>
+            {/* Un billet : le trajet à gauche, le talon détachable à droite */}
+            <div className="mt-8 sm:mt-12 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_22rem] shadow-[0_30px_60px_-20px_rgba(23,25,28,.6)]">
+              <div className="bg-white p-5 sm:p-10">
+                <p className="flex items-center gap-4 sm:gap-8 font-bold leading-none tracking-[-0.05em] text-5xl sm:text-8xl xl:text-[8.5rem]" aria-label="D'Abidjan à Paris">
+                  <span aria-hidden="true">ABJ</span>
+                  <svg aria-hidden="true" viewBox="0 0 200 40" className="flex-1 min-w-0 h-10 sm:h-16"><path d="M4 30 Q100 -14 196 30" fill="none" stroke="#17191C" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round" /><path transform="translate(100 8) rotate(90) scale(1.15)" d="M0 -13c1.6 0 2.4 2 2.4 4.4V-3L13 4v3L2.4 3.6v5L6 11.5V14L0 12l-6 2v-2.5l3.6-2.9v-5L-13 7V4l10.6-7v-5.6C-2.4-11-1.6-13 0-13Z" fill="#17191C" /></svg>
+                  <span aria-hidden="true">CDG</span>
+                </p>
+                <ol className="mt-8 sm:mt-12 border-t-4 border-encre">
+                  {[...PARCOURS].reverse().map(([date, titre, lieu, texte]) => (
+                    <li key={date} className="py-5 border-b-2 border-sol sm:grid sm:grid-cols-[9.5rem_1fr]">
+                      <p className="font-bold tabular-nums pt-0.5">{date}</p>
+                      <div>
+                        <h3 className="text-xl sm:text-2xl tracking-[-0.02em] leading-snug">{titre}</h3>
+                        <p>{lieu}</p>
+                        {texte && <p className="mt-2 text-gris leading-relaxed max-w-[60ch]">{texte}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="bg-jaune p-6 sm:p-10 border-t-4 lg:border-t-0 lg:border-l-4 border-dashed border-encre flex flex-col gap-6 items-start">
+                <h3 className="text-3xl tracking-[-0.03em]">Mon CV</h3>
+                <a href={CV} target="_blank" rel="noopener noreferrer" aria-label="Ouvrir mon CV en PDF" className="block w-full max-w-xs border-4 border-encre"><img src="/cv-apercu.webp" alt="Aperçu de mon CV" loading="lazy" className="w-full" /></a>
+                <Signal href={CV} download fleche="fichier">Télécharger</Signal>
+                <p className="lg:mt-auto">Prochaine destination :<br /><b>un stage ou une alternance</b></p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="univers" className="scroll-mt-16">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 py-24 sm:py-36 grid lg:grid-cols-12 gap-x-12 gap-y-12 items-center">
-            <div className="lg:col-span-7 overflow-hidden rounded-md">
-              <img src="/univers-sport.webp" alt="Des haltères rangés sur leur support, dans une salle de sport" loading="lazy" className="w-full aspect-[4/3] object-cover" />
-            </div>
-            <div className="lg:col-span-5">
-              <h2 className="titre-section">Mon univers</h2>
-              <p className="mt-6 text-xl leading-relaxed">Ma passion, c’est la salle de sport. C’est là que je trouve l’inspiration.</p>
-              <ul className="mt-9 border-t-2 border-nuit">
-                {PASSIONS.map(([nom, detail]) => (
-                  <li key={nom} className="py-3.5 border-b border-nuit/15 flex flex-wrap items-baseline justify-between gap-x-5">
-                    <span className="font-titre text-2xl font-semibold tracking-[-0.02em]">{nom}</span>
-                    {detail && <span className="text-ardoise">{detail}</span>}
-                  </li>
-                ))}
-              </ul>
+        <section id="univers" className="scroll-mt-14 bg-gradient-to-b from-[#EEF1F3] to-[#C9D0D6]">
+          <div className="max-w-[88rem] mx-auto sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-32">
+            <Panneau porte="E">Mon univers</Panneau>
+            <div className="px-4 sm:px-0">
+              <p className="py-10 sm:py-16 text-2xl sm:text-4xl font-bold leading-[1.2] tracking-[-0.025em] max-w-[30ch]">Ma passion, c’est la salle de sport. C’est là que je trouve l’inspiration.</p>
+              <Hublots />
             </div>
           </div>
         </section>

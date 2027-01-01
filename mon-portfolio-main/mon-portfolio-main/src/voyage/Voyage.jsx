@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
+import { Signal } from '../Signal.jsx';
 
 const ETAPES = [
   { nom: 'Akwaba', photo: 'pont-ado', lieu: "Akwaba ! Pont Alassane Ouattara, Abidjan" },
@@ -48,7 +49,11 @@ const Voyage = ({ cv }) => {
         voyage = creerVoyage(canvas.current, {
           calme,
           leger: window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4,
-          surProjet: (id) => document.getElementById(id)?.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'center' }),
+          surProjet: (id) => {
+            window.dispatchEvent(new CustomEvent('ouvrir-projet', { detail: id }));
+            // On attend que la ligne soit dépliée avant d'y aller
+            setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'start' }), 80);
+          },
           surPret: () => !fini && setPret(true),
           surPerte: () => !fini && setSans3d(true),
         });
@@ -84,81 +89,63 @@ const Voyage = ({ cv }) => {
           <img key={e.photo} src={`/voyage/${e.photo}-m.webp`} alt="" className={`absolute inset-0 w-full h-full object-cover ${i === 0 ? 'object-[72%_14%]' : ''} transition-opacity duration-700 ${!sans3d || i === etape ? 'opacity-100' : 'opacity-0'}`} />
         ))}
         <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ${pret && !sans3d ? 'opacity-100' : 'opacity-0'}`} />
-        {/* Voile pour garder le texte lisible */}
-        <div className="absolute inset-0 pointer-events-none md:hidden bg-gradient-to-t from-black/95 via-black/60 via-40% to-transparent to-70%" />
-        <div className={`absolute inset-0 pointer-events-none hidden md:block transition-opacity duration-700 bg-gradient-to-r from-black/80 via-black/40 via-35% to-transparent to-65% ${ETAPES[etape].droite ? 'opacity-0' : ''}`} />
-        <div className={`absolute inset-0 pointer-events-none hidden md:block transition-opacity duration-700 bg-gradient-to-l from-black/85 via-black/45 via-40% to-transparent to-70% ${ETAPES[etape].droite ? '' : 'opacity-0'}`} />
-        <div className="absolute inset-x-0 bottom-0 h-40 pointer-events-none bg-gradient-to-t from-black to-transparent" />
-
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="relative h-full max-w-7xl mx-auto px-5 sm:px-6">
-            {ETAPES.map((e, i) => {
-              const ici = i === etape;
-              return (
-                <div
-                  key={e.nom}
-                  aria-hidden={!ici}
-                  className={`absolute left-5 right-5 sm:left-6 bottom-24 md:bottom-auto md:top-1/2 md:w-[27rem] lg:w-[31rem] ${e.droite ? 'md:left-auto md:right-6' : 'md:right-auto'} transition-all duration-500 ${ici ? 'opacity-100 translate-y-0 md:-translate-y-1/2' : `opacity-0 invisible ${i < etape ? '-translate-y-8 md:-translate-y-[65%]' : 'translate-y-8 md:-translate-y-[35%]'}`}`}
-                >
-                  <p className="text-white font-semibold mb-2 sm:text-lg [text-shadow:0_1px_6px_rgba(0,0,0,.6)] sm:mb-3">{e.lieu}</p>
-                  {i === 0 ? (
-                    <>
-                      <h1 className="text-[2.5rem] sm:text-6xl lg:text-7xl font-titre font-semibold tracking-[-0.035em] text-white leading-[0.98]">Mohamed Ismael Sanogo</h1>
-                      <p className="mt-4 text-base sm:text-xl text-white/90 leading-relaxed">Développeur full stack passionné d'IA. Mon histoire va d'Abidjan à Paris, et un peu plus haut.</p>
-                      <div className="mt-6 flex flex-wrap gap-3 pointer-events-auto">
-                        <button onClick={() => allerEtape(1)} className="bouton-clair">
-                          Commencer le voyage <ArrowDown size={16} className="motion-safe:animate-bounce" />
-                        </button>
-                        <a href="#profil" className="inline-flex items-center gap-2 rounded-md border border-white/50 bg-black/30 px-5 py-3 font-semibold text-white transition-colors hover:border-white hover:bg-black/50">Aller droit au but</a>
-                      </div>
-                      <p className="mt-4 text-sm sm:text-base text-white/85">Faites défiler la page : chaque étape raconte un moment de mon parcours.</p>
-                    </>
-                  ) : (
-                    <>
-                      <h2 className="text-3xl sm:text-5xl font-titre font-semibold tracking-[-0.03em] text-white leading-[1.02]">{e.titre}</h2>
-                      <p className="mt-3 sm:mt-4 text-[15px] sm:text-lg text-white/90 leading-relaxed">{e.texte}</p>
-                      {i === DERNIERE && (
-                        <div className={`mt-6 flex flex-wrap gap-3 ${ici ? 'pointer-events-auto' : ''}`}>
-                          <a href="#contact" className="bouton-clair">Me contacter</a>
-                          <a href={cv} download className="inline-flex items-center gap-2 rounded-md border border-white/50 bg-black/30 px-5 py-3 font-semibold text-white transition-colors hover:border-white hover:bg-black/50">Télécharger mon CV</a>
-                        </div>
-                      )}
-                    </>
-                  )}
+        {/* Le panneau de l'étape */}
+        <div className="absolute inset-x-0 bottom-[4.5rem] lg:bottom-[6.25rem] sm:px-6 lg:px-8 pointer-events-none">
+          {ETAPES.map((e, i) => {
+            const ici = i === etape;
+            return (
+              <div key={e.nom} aria-hidden={!ici} className={`absolute inset-x-0 sm:left-6 lg:left-8 sm:right-6 lg:right-8 bottom-0 flex ${e.droite ? 'sm:justify-end' : ''} transition-all duration-300 ${ici ? 'opacity-100' : `opacity-0 invisible ${i < etape ? '-translate-y-6' : 'translate-y-6'}`}`}>
+                <div className={`w-full sm:w-[31rem] flex bg-encre/[.985] text-white ${ici ? 'pointer-events-auto' : ''}`}>
+                  <span aria-hidden="true" className="w-12 sm:w-16 shrink-0 bg-jaune text-encre grid place-items-start justify-center pt-4 sm:pt-5 text-3xl sm:text-4xl font-bold">{i + 1}</span>
+                  <div className="p-4 sm:p-6 min-w-0">
+                    <p className="text-jaune font-bold text-sm sm:text-base">{e.lieu}</p>
+                    {i === 0 ? (
+                      <>
+                        <h1 className="mt-1.5 text-[1.65rem] sm:text-4xl tracking-[-0.035em] leading-[1.08]">Mohamed Ismael Sanogo</h1>
+                        <p className="mt-2.5 text-[15px] sm:text-lg leading-relaxed">Développeur full stack passionné d'IA. Mon histoire va d'Abidjan à Paris, et un peu plus haut.</p>
+                      </>
+                    ) : (
+                      <>
+                        <h2 className="mt-1.5 text-[1.65rem] sm:text-4xl tracking-[-0.035em] leading-[1.08]">{e.titre}</h2>
+                        <p className="mt-2.5 text-[15px] sm:text-lg leading-relaxed">{e.texte}</p>
+                        {i === DERNIERE && (
+                          <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+                            <Signal href="#contact" jaune>Me contacter</Signal>
+                            <a href={cv} download className="lien">Mon CV</a>
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Guide : où l'on est, ce qui vient après, et comment passer */}
-        <nav aria-label="Étapes du voyage" className="absolute inset-x-0 bottom-0 pb-5 lg:pb-6">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 flex items-end justify-between gap-4 lg:gap-10">
-            <ol className="hidden lg:grid flex-1 relative" style={{ gridTemplateColumns: `repeat(${ETAPES.length}, minmax(0, 1fr))` }}>
-              <li aria-hidden="true" className="absolute top-[5px] h-0.5 bg-white/30" style={{ left: `${50 / ETAPES.length}%`, right: `${50 / ETAPES.length}%` }}>
-                <div ref={barre} className="h-full bg-phare origin-left" style={{ transform: 'scaleX(0)' }} />
+        {/* La ligne : où l'on est, ce qui vient après, et comment passer */}
+        <nav aria-label="Étapes du voyage" className="absolute inset-x-0 bottom-0 bg-encre/[.985] text-white h-[4.5rem] lg:h-20 flex items-stretch">
+          <ol className="hidden lg:grid flex-1 relative content-center" style={{ gridTemplateColumns: `repeat(${ETAPES.length}, minmax(0, 1fr))` }}>
+            <li aria-hidden="true" className="absolute top-[1.45rem] h-1.5 bg-volet" style={{ left: `${50 / ETAPES.length}%`, right: `${50 / ETAPES.length}%` }}>
+              <div ref={barre} className="h-full bg-jaune origin-left" style={{ transform: 'scaleX(0)' }} />
+            </li>
+            {ETAPES.map((e, i) => (
+              <li key={e.nom} className="relative">
+                <button onClick={() => allerEtape(i)} aria-current={i === etape ? 'step' : undefined} className="group w-full flex flex-col items-center gap-1.5">
+                  <span className={`block w-5 h-5 rounded-full border-4 transition-colors ${i === etape ? 'bg-white border-jaune' : i < etape ? 'bg-jaune border-jaune' : 'bg-encre border-white/70 group-hover:bg-white'}`} />
+                  <span className={`text-[13px] xl:text-sm whitespace-nowrap ${i === etape ? 'text-jaune font-bold' : 'text-white/90 group-hover:text-white'}`}>{e.nom}</span>
+                </button>
               </li>
-              {ETAPES.map((e, i) => (
-                <li key={e.nom} className="relative">
-                  <button onClick={() => allerEtape(i)} aria-current={i === etape ? 'step' : undefined} className="group w-full flex flex-col items-center gap-2.5">
-                    <span className={`block w-3 h-3 rounded-full border-2 transition-all ${i === etape ? 'bg-phare border-phare scale-125' : i < etape ? 'bg-phare border-phare' : 'bg-nuit border-white/80 group-hover:bg-white'}`} />
-                    <span className={`text-xs xl:text-sm font-semibold whitespace-nowrap [text-shadow:0_1px_4px_rgba(0,0,0,.9)] ${i === etape ? 'text-phare' : 'text-white/85 group-hover:text-white'}`}>{e.nom}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <p className="lg:hidden text-white text-sm leading-snug" aria-live="polite">
-              <span className="font-semibold">Étape {etape + 1} sur {ETAPES.length}</span><br />
-              <a href="#profil" className="underline underline-offset-4 text-white/90">Passer le voyage</a>
-            </p>
-            <div className="flex items-center gap-2">
-              <a href="#profil" className="hidden lg:inline text-sm font-semibold text-white/90 hover:text-white underline underline-offset-4 mr-3">Passer</a>
-              <button onClick={() => allerEtape(etape - 1)} disabled={etape === 0} aria-label="Étape précédente" className="w-11 h-11 grid place-items-center rounded-md border border-white/50 bg-black/40 text-white transition-colors hover:border-white disabled:opacity-35"><ArrowUp size={18} /></button>
-              {etape < DERNIERE
-                ? <button onClick={() => allerEtape(etape + 1)} className="bouton-clair h-11 !py-0">Suivant <ArrowDown size={16} /></button>
-                : <a href="#profil" className="bouton-clair h-11 !py-0">Voir le site <ArrowDown size={16} /></a>}
-            </div>
-          </div>
+            ))}
+          </ol>
+          <p className="lg:hidden flex-1 self-center pl-4 text-sm leading-relaxed" aria-live="polite">
+            <b>Étape {etape + 1} sur {ETAPES.length}</b><br /><a href="#profil" className="underline underline-offset-4">Passer le voyage</a>
+          </p>
+          <a href="#profil" className="hidden lg:flex items-center px-5 hover:bg-volet">Passer</a>
+          <button onClick={() => allerEtape(etape - 1)} disabled={etape === 0} aria-label="Étape précédente" className="w-14 grid place-items-center border-l-2 border-volet hover:bg-volet disabled:opacity-35 disabled:hover:bg-transparent"><ArrowUp size={22} strokeWidth={2.6} /></button>
+          {etape < DERNIERE
+            ? <button onClick={() => allerEtape(etape + 1)} className="bg-jaune text-encre font-bold px-5 lg:px-8 flex items-center gap-3 hover:bg-white transition-colors">Suivant <ArrowDown size={22} strokeWidth={2.6} /></button>
+            : <a href="#profil" className="bg-jaune text-encre font-bold px-5 lg:px-8 flex items-center gap-3 hover:bg-white transition-colors">Entrer <ArrowDown size={22} strokeWidth={2.6} /></a>}
         </nav>
       </div>
     </section>

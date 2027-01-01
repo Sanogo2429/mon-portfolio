@@ -17,6 +17,7 @@ export const INFOS = [
 export const PROJETS = [
   {
     id: 'projet-factures',
+    info: 'En ligne',
     fond: '#FFD21F',
     titre: 'Assistant factures',
     accroche: 'Repérer les erreurs avant de payer.',
@@ -36,6 +37,7 @@ export const PROJETS = [
   },
   {
     id: 'projet-dscovoit',
+    info: 'En développement',
     fond: '#0F2942',
     titre: 'DS Covoit',
     accroche: "Le covoiturage pensé pour la Côte d'Ivoire.",
@@ -51,7 +53,8 @@ export const PROJETS = [
   },
   {
     id: 'projet-ismoc',
-    fond: '#DCE5F2',
+    info: 'En ligne',
+    fond: '#C9D2DA',
     titre: 'IsMoc Studio',
     accroche: "La plateforme de l'agence que j'ai cofondée.",
     texte: "Le client décrit son projet, suit son avancement, échange par messagerie et retrouve ses factures au même endroit. Un module « Studio IA » l'aide à donner forme à son idée avant le premier rendez-vous.",
@@ -63,8 +66,12 @@ export const PROJETS = [
       { nom: 'Voir le code', url: `${GITHUB}/ismoc-studio-front` },
     ],
   },
+];
+
+export const PROJETS_ECOLE = [
   {
     id: 'projet-serre',
+    info: '3e place',
     fond: '#12261F',
     titre: 'Serre Connect',
     accroche: 'Une serre qui arrose seule, pour une mission spatiale.',
@@ -75,12 +82,10 @@ export const PROJETS = [
     liens: [{ nom: 'Voir le code', url: `${GITHUB}/Workshop2026-B3-code` }],
     note: "La photo vient de la NASA. Ce n'est pas notre maquette.",
   },
-];
-
-export const PROJETS_ECOLE = [
   {
     id: 'projet-safeschool',
-    fond: '#DCE5F2',
+    info: 'Chef de projet',
+    fond: '#C9D2DA',
     titre: 'SafeSchool',
     accroche: 'Se former contre le harcèlement scolaire.',
     texte: "Une plateforme de formation sur le harcèlement et le cyberharcèlement : supports à lire, vidéo de résumé, puis quiz pour valider ce qu'on a appris.",
@@ -98,6 +103,7 @@ export const PROJETS_ECOLE = [
   },
   {
     id: 'projet-cookify',
+    info: 'TechDays ESIEA',
     fond: '#E7ECE4',
     titre: 'Cookify',
     accroche: 'Cuisiner avec ce qu’on a dans le placard.',
@@ -120,6 +126,7 @@ export const PROJETS_ECOLE = [
   },
   {
     id: 'projet-gaia',
+    info: 'TechDays ESIEA',
     fond: '#12261F',
     titre: 'Gaïa',
     accroche: 'La première serre, version ESIEA.',
@@ -135,8 +142,10 @@ export const PROJETS_ECOLE = [
   },
   {
     id: 'projet-biblio',
-    fond: '#DCE5F2',
+    info: 'Projet solo',
+    fond: '#C9D2DA',
     titre: 'Gestion de bibliothèque',
+    court: 'Bibliothèque',
     accroche: 'Livres, adhérents et emprunts, au propre.',
     texte: 'Une API REST sécurisée et un client React, bien séparés. Projet personnel, conçu et développé seul.',
     role: 'Clean Architecture, endpoints des livres et des adhérents, jetons JWT et client React.',
@@ -183,30 +192,44 @@ export const PARCOURS = [
   ['2022', 'Baccalauréat scientifique', 'Abidjan, Côte d’Ivoire', ''],
 ];
 
-// Raccourcis pour les visiteurs, juste après le voyage
+// Les portes de l'aéroport : elles servent au menu et aux titres
+export const PORTES = [
+  ['A', 'Profil', '#profil'],
+  ['B', 'Projets', '#projets'],
+  ['C', 'Savoir-faire', '#savoirs'],
+  ['D', 'Parcours', '#parcours'],
+  ['E', 'Mon univers', '#univers'],
+  ['F', 'Contact', '#contact'],
+];
+
+// Le panneau d'orientation, sous le profil
 export const CHEMINS = [
-  ['Vous recrutez ?', 'Mon parcours et mon CV', '#parcours'],
-  ['Vous voulez du concret ?', 'Mes projets, en images', '#projets'],
-  ['Vous êtes de la technique ?', 'Mes langages et mes outils', '#savoirs'],
-  ['Vous voulez me connaître ?', 'Mon univers, hors du code', '#univers'],
+  ['B', 'Vous voulez du concret ?', 'Mes projets, en images', '#projets'],
+  ['C', 'Vous êtes de la technique ?', 'Mes outils et ma méthode', '#savoirs'],
+  ['D', 'Vous recrutez ?', 'Mon parcours et mon CV', '#parcours'],
+  ['E', 'Vous voulez me connaître ?', 'Ma vie hors du code', '#univers'],
 ];
 
-// Ce qui me fait avancer en dehors du code
+// Ce qui me fait avancer en dehors du code : une photo par hublot
 export const PASSIONS = [
-  ['Musculation', 'ma première source d’inspiration'],
-  ['Football', 'l’autre sport que j’aime'],
-  ['Musique', ''],
-  ['Lecture', 'surtout le développement personnel'],
-  ['Voyages', 'd’Abidjan à Paris, pour commencer'],
+  ['Musculation', 'Ma première source d’inspiration', '/univers-sport.webp', 'Des haltères dans une salle de sport'],
+  ['Football', 'Ici, le stade d’Ebimpé pendant la CAN, près d’Abidjan', '/univers-football.webp', 'Cérémonie de la CAN au stade Alassane Ouattara d’Ebimpé'],
+  ['Musique', 'Et vous, vous écoutez quoi ?', '/univers-musique.webp', 'Un casque audio'],
+  ['Lecture', 'Surtout du développement personnel', '/univers-lecture.webp', 'Un livre ouvert et une tasse de café'],
+  ['Voyages', 'D’Abidjan à Paris, pour commencer', '/univers-voyages.webp', 'L’aile d’un avion au-dessus des nuages'],
 ];
 
-// Auteurs des photos du voyage (licences libres, attribution obligatoire)
+// Auteurs des photos (licences libres, attribution obligatoire)
 const CC = 'https://creativecommons.org/licenses/';
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 export const CREDITS = [
   { sujet: 'Pont Alassane Ouattara', auteur: 'Edison McCullen', licence: 'CC BY 4.0', licenceUrl: `${CC}by/4.0/`, url: `${COMMONS}Pont_Alassane_Dramane_Ouattara_%E2%80%93_Abidjan.jpg` },
   { sujet: 'Le Plateau depuis le pont', auteur: 'Edison McCullen', licence: 'CC BY 4.0', licenceUrl: `${CC}by/4.0/`, url: `${COMMONS}Pont_ADO_%E2%80%93_Abidjan.jpg` },
   { sujet: 'Haltères', auteur: 'Shixart1985', licence: 'CC BY 2.0', licenceUrl: `${CC}by/2.0/`, url: `${COMMONS}A_close-up_view_of_a_set_of_heavy_dumbbells.jpg` },
+  { sujet: 'Stade d’Ebimpé', auteur: 'AZIMIE', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', url: `${COMMONS}Stade_Alassane_Ouattara_d%27Ebimp%C3%A9_2.jpg` },
+  { sujet: 'Casque', auteur: 'Marcus-richardson', licence: 'CC BY 4.0', licenceUrl: `${CC}by/4.0/`, url: `${COMMONS}Black_brown_headphones_wired.jpg` },
+  { sujet: 'Livre', auteur: 'freestocks.org', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', url: `${COMMONS}Open_book_(26421751605).jpg` },
+  { sujet: 'Aile d’avion', auteur: 'Salwa Farwaneh Dameh', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', url: `${COMMONS}Sunset_view_from_an_airplane_window_above_the_clouds.jpg` },
   { sujet: 'Paris', auteur: 'Getfunky Paris', licence: 'CC BY 2.0', licenceUrl: `${CC}by/2.0/`, url: `${COMMONS}Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg` },
   { sujet: 'Roissy', auteur: 'Matti Blume', licence: 'CC BY-SA 4.0', licenceUrl: `${CC}by-sa/4.0/`, url: `${COMMONS}Jet_bridge,_Paris-Charles_de_Gaulle_Airport,_Roissy_(SIAE2156).jpg` },
   { sujet: 'La Défense', auteur: 'Dimitri Destugues', licence: 'CC BY-SA 3.0', licenceUrl: `${CC}by-sa/3.0/`, url: `${COMMONS}Panorama_La_D%C3%A9fense.jpg` },
