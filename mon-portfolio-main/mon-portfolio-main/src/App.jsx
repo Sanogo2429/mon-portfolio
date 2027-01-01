@@ -787,7 +787,7 @@ const App = () => {
                 { date: "2024 – 2026 · ESIEA Paris", title: "Bachelor Informatique, 1re et 2e années", desc: "POO, développement web, bases de données et intégration IoT. Chef de projet sur la plateforme SafeSchool." },
                 { date: "Mai 2025 – Septembre 2026 (16h/semaine)", title: "Agent de Sûreté Aéroportuaire – CDG", desc: "Contrôle de sécurité et gestion des flux passagers. Rigueur, gestion du stress et respect strict des règles de sécurité." },
                 { date: "2024 – Présent", title: "Bénévole – Association Marie Charity", desc: "Distribution de repas, logistique des stocks et coordination d'équipes terrain dans un esprit d'entraide." },
-                { date: "Université Félix Houphouët-Boigny · Cocody, Abidjan", title: "Mathématiques, Physique, Chimie, Technologie", desc: "Formation scientifique suivie à Abidjan, avant mon arrivée en France." }
+                { date: "2022 – 2024 · Université Félix Houphouët-Boigny, Cocody", title: "Mathématiques, Physique, Chimie, Technologie", desc: "Formation scientifique suivie à Abidjan, avant mon arrivée en France." }
               ].map((exp, i) => (
                 <div key={i} className="bg-[#261c1a] p-5 sm:p-6 rounded-3xl border border-[#f4ebd0]/10 shadow-xl flex flex-col justify-center transition-all hover:border-orange-500/30">
                   <span className="text-[10px] font-mono text-orange-400 uppercase tracking-widest mb-1 sm:mb-2">{exp.date}</span>
