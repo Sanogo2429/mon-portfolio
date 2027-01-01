@@ -4,7 +4,7 @@ import { Signal } from '../Signal.jsx';
 
 const ETAPES = [
   { nom: 'Akwaba', photo: 'pont-ado', lieu: "Akwaba ! Pont Alassane Ouattara, Abidjan" },
-  { nom: 'Abidjan', droite: true, photo: 'pont-plateau', lieu: "Abidjan, Côte d'Ivoire, 2022", titre: 'Tout commence ici.', texte: 'Je décroche mon bac scientifique à Abidjan. La logique, les maths : le terrain est prêt pour le code.' },
+  { nom: 'Abidjan', droite: true, photo: 'pont-plateau', lieu: "Abidjan, Côte d'Ivoire, à partir de 2022", titre: 'Tout commence ici.', texte: 'Un bac scientifique, puis maths, physique, chimie et technologie à l’université Félix Houphouët-Boigny de Cocody. La logique est là, le code peut arriver.' },
   { nom: 'Le vol', lieu: 'Quelque part au-dessus de la mer', titre: 'Cap sur la France.', texte: 'Près de 5 000 kilomètres, une valise, et une idée fixe : apprendre à construire des applications.' },
   { nom: 'Paris', droite: true, photo: 'paris', lieu: 'ESIEA, de 2024 à 2026', titre: "J'apprends en construisant.", texte: 'Cookify en PHP, la serre Gaïa en Arduino et C#, puis SafeSchool, où je suis chef de projet.' },
   { nom: 'Roissy', photo: 'roissy', lieu: 'Aéroport Paris-CDG, de 2025 à 2026', titre: 'La semaine le code, le week-end la sûreté.', texte: "Seize mois agent de sûreté à Roissy, les samedis et dimanches. J'y ai appris la rigueur, la vigilance et le sang-froid." },

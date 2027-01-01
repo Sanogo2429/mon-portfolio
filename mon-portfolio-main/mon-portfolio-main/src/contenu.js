@@ -189,6 +189,7 @@ export const PARCOURS = [
   ['2025 – 2026', 'Agent de sûreté aéroportuaire', 'Aéroport Paris-CDG, les week-ends', 'Contrôle de sécurité et flux de passagers. Rigueur, vigilance et sang-froid, de mai 2025 à septembre 2026.'],
   ['2024 – 2026', 'Bachelor Informatique, 1re et 2e années', 'ESIEA', 'Programmation orientée objet, développement web, bases de données et objets connectés. Chef de projet sur SafeSchool.'],
   ['Depuis 2024', 'Bénévole', 'Association Marie Charity', 'Distribution de repas, gestion des stocks et coordination des équipes sur le terrain.'],
+  ['Avant 2024', 'Mathématiques, physique, chimie et technologie', 'Université Félix Houphouët-Boigny, Cocody, Abidjan', 'Mes premières années d’université, avant de venir en France. Une base scientifique qui me sert encore pour coder.'],
   ['2022', 'Baccalauréat scientifique', 'Abidjan, Côte d’Ivoire', ''],
 ];
 
