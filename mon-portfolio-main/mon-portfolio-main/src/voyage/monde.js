@@ -308,7 +308,7 @@ export function creerVoyage(canvas, { calme = false, leger = false, surProjet, s
         g.rotation.set(-souris.cy * 0.05 + lig * 0.03, (portrait ? 0 : -0.16) + (0.5 - col) * 0.14 + souris.cx * 0.07, 0);
         mats.forEach((x) => { x.opacity = vu; });
       });
-      mur.scale.set(1, 1, 1).multiplyScalar(portrait ? 1 : borner(camera.aspect / 1.78, 0.72, 1.05));
+      mur.scale.set(1, 1, 1).multiplyScalar(portrait ? 1 : borner(camera.aspect / 1.95, 0.66, 1.05));
       if (portrait) mur.scale.set(Math.min(1, camera.aspect * 1.45), Math.min(1, camera.aspect * 1.45), 1);
     }
     camera.position.addScaledVector(H, souris.cy * 0.006);

@@ -101,7 +101,7 @@ export const PROJETS_ECOLE = [
     vues: [
       { type: 'video', src: '/gaiaprojet1.mp4', titre: "L'équipe présente le projet" },
       { type: 'video', src: '/gaiaprojet.mp4', titre: 'Démo du système et des capteurs' },
-      { src: '/imagegaia.webp', cadrage: '50% 75%', titre: 'Sur notre stand à l’ESIEA' },
+      { src: '/imagegaia.webp', cadrage: '50% 60%', titre: 'Sur notre stand à l’ESIEA' },
     ],
     liens: [{ nom: 'Voir le code', url: `${GITHUB}/Gaia` }],
   },
