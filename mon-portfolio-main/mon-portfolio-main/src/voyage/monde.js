@@ -1,7 +1,7 @@
 // Le voyage en images réelles : des photos mises en relief grâce à leur carte de profondeur,
 // et la Terre de la NASA pour les passages dans l'espace.
 import {
-  AdditiveBlending, BackSide, BoxGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, LinearFilter, Mesh, MeshBasicMaterial,
+  AdditiveBlending, BackSide, BoxGeometry, CatmullRomCurve3, Color, Group, LinearFilter, Mesh, MeshBasicMaterial,
   NoBlending, NoToneMapping, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Raycaster, RepeatWrapping, Scene,
   ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
@@ -41,7 +41,6 @@ const PHOTO_FRAG = `
 uniform sampler2D photo; uniform sampler2D carte;
 uniform vec2 cadre; uniform vec2 centre; uniform vec2 pas; uniform float avancee;
 uniform float alpha; uniform float temps; uniform float relief; uniform float scintille; uniform float fondu;
-uniform sampler2D titre; uniform float titreA; uniform vec2 titreD;
 varying vec2 vUv;
 float bruit(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float prof(vec2 p){ return texture2D(carte, p).r; }
@@ -75,12 +74,6 @@ void main(){
   float lum = max(c.r, max(c.g, c.b));
   float vib = sin(temps * 2.1 + p.x * 330.0) * sin(temps * 1.4 + p.y * 290.0);
   c *= 1.0 + scintille * smoothstep(0.72, 1.0, lum) * vib * 0.09;
-
-  // Le nom en géant, derrière le pont : il passe devant le ciel bleu, jamais devant le béton clair
-  if (titreA > 0.001) {
-    float t = texture2D(titre, clamp(vUv + titreD, 0.0, 1.0)).a;
-    c = mix(c, vec3(1.0, 0.831, 0.0), t * titreA * (1.0 - smoothstep(0.15, 0.27, c.r)));
-  }
 
   // Grain et vignettage d'objectif
   vec2 v = vUv - 0.5;
@@ -175,7 +168,6 @@ export function creerVoyage(canvas, { calme = false, leger = false, surProjet, s
         photo: { value: null }, carte: { value: null }, cadre: { value: new Vector2(1, 1) }, centre: { value: new Vector2(0.5, 0.5) },
         pas: { value: new Vector2() }, avancee: { value: 0 }, alpha: { value: 1 }, temps: { value: 0 }, relief: { value: p.relief },
         scintille: { value: p.scintille }, fondu: { value: 0 },
-        titre: { value: null }, titreA: { value: 0 }, titreD: { value: new Vector2() },
       },
     });
     const s = new Scene();
@@ -316,51 +308,11 @@ export function creerVoyage(canvas, { calme = false, leger = false, surProjet, s
         g.rotation.set(-souris.cy * 0.05 + lig * 0.03, (portrait ? 0 : -0.16) + (0.5 - col) * 0.14 + souris.cx * 0.07, 0);
         mats.forEach((x) => { x.opacity = vu; });
       });
-      mur.scale.set(1, 1, 1).multiplyScalar(portrait ? 1 : borner(camera.aspect / 1.6, 0.72, 1.05));
+      mur.scale.set(1, 1, 1).multiplyScalar(portrait ? 1 : borner(camera.aspect / 1.78, 0.72, 1.05));
       if (portrait) mur.scale.set(Math.min(1, camera.aspect * 1.45), Math.min(1, camera.aspect * 1.45), 1);
     }
     camera.position.addScaledVector(H, souris.cy * 0.006);
     camera.updateMatrixWorld();
-  }
-
-  // Le nom, dessiné à la taille de l'écran : une ligne sur ordinateur, trois sur téléphone de part et d'autre du pylône
-  const toile = document.createElement('canvas');
-  let nomPret = false;
-  document.fonts.load('700 100px B612', 'SANOGO').then(() => { nomPret = true; if (!detruit) ecrireNom(); }).catch(() => {});
-  function ecrireNom() {
-    const p = photos[0];
-    if (!nomPret || !L) return;
-    const k = Math.min(window.devicePixelRatio || 1, 1.5);
-    toile.width = L * k;
-    toile.height = ht * k;
-    const g = toile.getContext('2d');
-    g.setTransform(k, 0, 0, k, 0, 0);
-    g.textBaseline = 'alphabetic';
-    const haut = 56; // hauteur du menu
-    // Où tombe le pylône à l'écran : le nom s'ouvre de chaque côté
-    const rp = 2000 / 2754;
-    const large = portrait ? (0.93 * L) / ht / rp : 0.88;
-    const cx = borner((portrait ? p.mobile : p.vise)[0], large / 2 + 0.035, 1 - large / 2 - 0.035);
-    const axe = L * ((0.583 - cx) / large + 0.5);
-    g.font = '700 100px B612';
-    const mesure = (x) => g.measureText(x).width / 100;
-    const lignes = portrait ? [['S', 'A'], ['N', 'O'], ['G', 'O']] : [['SANO', 'GO']];
-    const ecart = portrait ? 0.15 : 0.19;
-    let t = portrait ? (ht - haut) * 0.168 : ht * 0.46;
-    lignes.forEach(([a, b]) => { t = Math.min(t, (axe - 14) / (mesure(a) + ecart), (L - axe - 14) / (mesure(b) + ecart)); });
-    g.font = `700 ${t}px B612`;
-    lignes.forEach(([a, b], n) => {
-      const y = haut + t * 0.86 + n * t * 0.84;
-      g.textAlign = 'right';
-      g.fillText(a, axe - t * ecart, y);
-      g.textAlign = 'left';
-      g.fillText(b, axe + t * ecart, y);
-    });
-    p.u.titre.value?.dispose();
-    const tex = new CanvasTexture(toile);
-    tex.generateMipmaps = false;
-    tex.minFilter = LinearFilter;
-    p.u.titre.value = tex;
   }
 
   function rendrePhoto(p, e, alpha, fondu) {
@@ -380,11 +332,6 @@ export function creerVoyage(canvas, { calme = false, leger = false, surProjet, s
     u.pas.value.set(sx + local * 1.9, sy);
     // La caméra avance dans la photo pendant le défilement
     u.avancee.value = mel(-0.03, 0.2, borner(local + 0.5));
-    if (u.titre.value) {
-      const depart = borner(1 - v[1], y / 2 + marge, 1 - y / 2 - marge);
-      u.titreA.value = 1 - doux(0.25, 0.45, local);
-      u.titreD.value.set((-sx * 0.004) , (u.centre.value.y - depart) / y - sy * 0.003);
-    }
     u.alpha.value = alpha;
     u.fondu.value = fondu;
     u.temps.value = temps;
@@ -450,7 +397,6 @@ export function creerVoyage(canvas, { calme = false, leger = false, surProjet, s
     camera.fov = portrait ? 56 : 38;
     if (portrait) camera.setViewOffset(L, ht, 0, ht * 0.1, L, ht);
     else camera.setViewOffset(L, ht, -L * 0.1, 0, L, ht);
-    ecrireNom();
     camera.updateProjectionMatrix();
     if (lance) dessiner(0);
   }
